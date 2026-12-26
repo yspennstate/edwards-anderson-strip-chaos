@@ -1,0 +1,768 @@
+\pdfgentounicode=1
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\osc}{\mathrm{osc}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dist}{\operatorname{dist}}
+
+\title{\bfseries Weak Domain Walls, Disorder Chaos, and Spin-Glass Susceptibility in Gaussian Edwards--Anderson Strips}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For Gaussian Edwards--Anderson spin glasses on $[n]\times[w]$ strips at fixed width or $w\log(w+1)\le 10^{-3}\log n$, we prove that a single zero-gap wall-size measure $\nu_w$ governs the clamped end-twist $n r_w D \Rightarrow \mathrm{Exp}(1)$, Ornstein--Uhlenbeck site chaos iff $n b_w \sqrt{p}\to\infty$, the joint susceptibility limit $(n r_w D, X_n(T)) \Rightarrow (\min y, \calX_t)$ with mean $F(t)$ and strictly positive disorder variance, and a $1/2$-stable Hermite degree law. On general connected cross-sections we prove ground-state uniqueness for all atomless bond laws including odd antiferromagnetic cylinders, fixed-end resampling chaos iff $np\to\infty$, and exact bulk transverse bond sensitivity $n\Prob(\sigma_e^{++}\neq\sigma_e^{+-})\to c_\tau$. At arbitrary aspect ratio we establish log-concave finite-twist survival, exponential short-wall exclusion $\Prob(M_D\le(1+\delta)w\mid D\le u)\le C e^{-cw}$, finite-block coalescence sampling, joint thermal-bond covariance, one-step exact laws, and a $32$-bit threshold-table backward sampler.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+The short-range Edwards--Anderson Ising spin glass~\cite{edwards_anderson_1975} exhibits extreme ground-state sensitivity to boundary conditions, thermal excitation, and infinitesimal coupling perturbations, captured phenomenologically by droplet scaling and disorder chaos~\cite{bray_moore_1987,fisher_huse_1988}. While the number of infinite-volume ground states and the stiffness exponent $\theta$ remain open on $\Z^d$ ($d\ge 2$)~\cite{newman_stein_2003,arguin_damron_2014,newman_stein_2026}, rigorous progress has been achieved on half-planes~\cite{arguin_damron_newman_stein_2010} (distinct from the full lattice), on stationary joint spin--coupling laws in all dimensions leaving the number of ground-state pairs open~\cite{pei_stationary_2026}, on disorder chaos and bond fragility (Sherrington--Kirkpatrick chaos and Edwards--Anderson bond non-chaos in~\cite{chatterjee_2009}, Gaussian site chaos including deterministic boundaries in~\cite[Theorem~1]{chatterjee_2023}, site chaos for short-range, diluted, and L\'evy models in~\cite[Theorem~1.3]{chen_kim_sen_2024}, and single-bond fragility in~\cite{shen_ortiz_2023}), on spectral support-size bounds for zero-temperature observables~\cite[Theorems~2.2--2.3]{chowdhury_ganguly_2025} (distinct from total Hermite degree with multiplicity studied below), and on quasi-one-dimensional strips and cylinders~\cite{pei_strips_2026,pei_logwidth_2026}.
+
+In particular, Pei~\cite{pei_strips_2026} proved ground-state uniqueness on strips under absolute-continuity and sign/reflection hypotheses (Theorem~A, including bipartite cross-sections), the $O(n^{-1})$ transverse sensitivity upper bound and longitudinal scaling order under Gaussian disorder (Theorem~B(ii)), and fixed-width free-end resampling chaos together with the sufficient Ornstein--Uhlenbeck direction (Theorem~C(ii)), while~\cite{pei_logwidth_2026} studied fair $\pm 1$ couplings and zero-cost cuts. Building on~\cite{pei_strips_2026} (specifically the open problems in Section~1.5, items 2--5) and motivated by inverse-length aspect-ratio droplet scaling~\cite[Eq.~(2)]{carter_bray_moore_2002} alongside numerical studies of four-dimensional $\pm J$ chaos~\cite{sasaki_hukushima_2005} and two-dimensional wall geometry~\cite{melchert_hartmann_2007}, we establish a unified quantitative theory of weak domain walls on rectangular strips $V = [n]\times[w]$ (where $[k] = \{1,\dots,k\}$) and general cylinders $[n]\times\Lambda$. Our main additions are a single marked zero-gap measure $\nu_w$ governing end-twist, bond-rotation chaos, and joint thermal susceptibility up to diverging widths $w\log(w+1)\le 10^{-3}\log n$; non-asymptotic arbitrary-aspect-ratio survival, short-wall exclusion, coalescence, and one-step laws; joint thermal--bond covariance; and the general cross-section theorems under the stated law assumptions below. Write $E$ for the nearest-neighbor edge set of $V$ (open boundaries unless clamped at columns $1$ and $n$) and $N = nw$ for the number of sites. The Edwards--Anderson Hamiltonian at zero external field is
+\begin{equation}\label{eq:hamiltonian}
+ H_J(\sigma) = -\sum_{e=uv\in E} J_e \sigma_u \sigma_v, \qquad \sigma \in \{-1, +1\}^V,
+\end{equation}
+where the couplings $J = (J_e)_{e\in E}$ are independent standard normal random variables unless stated otherwise, in units with Boltzmann's constant set to unity. For free boundaries the ground-state pair $\pm\sigma(J)$ is almost surely unique, because connectedness makes the bond-product vector $(\sigma_u\sigma_v)_{e\in E}$ determine $\sigma$ up to global sign reversal, and distinct bond-product vectors have distinct energies almost surely by conditioning on a differing bond.
+
+For $n \ge 2$ and clamped all-plus left column and constant right column, denote by $E_+$ and $E_-$ the ground-state energies when the right column is all-plus and all-minus, respectively, and define the \emph{half end-twist energy}\label{def:D}
+\begin{equation}\label{eq:twist_def}
+ D = \frac{1}{2}|E_+ - E_-|,
+\end{equation}
+together with the \emph{wall size} $M_D$,\phantomsection\label{def:MD} defined as the number of bond products that differ between the two clamped minimizers $\sigma^{++}$ and $\sigma^{+-}$, and its horizontal count $H_D$.\phantomsection\label{def:HD} Let $Z = (Z_e)_{e\in E}$ be an independent standard normal copy of $J$, and define the Ornstein--Uhlenbeck bond rotation\phantomsection\label{def:Ja}
+\begin{equation}\label{eq:ou_rot}
+ J(a) = J\cos a + Z\sin a, \qquad 0 \le a \le \frac{\pi}{2}, \qquad p = 1 - \cos a.
+\end{equation}
+Orienting free ground states $\sigma(J)$ and $\sigma(J(a))$ to agree at site $(1,1)$, define the \emph{site overlap}\label{def:Ra}
+\begin{equation}\label{eq:Ra_def}
+ R_a = \frac{1}{N}\sum_{v\in V} \sigma_v(J)\sigma_v(J(a)).
+\end{equation}
+At temperature $T > 0$ under the free Gibbs measure $\langle\cdot\rangle_T$, define the \emph{normalized spin-glass susceptibility}\label{def:Xn}
+\begin{equation}\label{eq:Xn_def}
+ X_n(T) = \frac{\chi_{\mathrm{SG}}(T)}{N} = \frac{1}{N^2}\sum_{u,v\in V} \langle \sigma_u \sigma_v \rangle_T^2 = \langle R_{12}^2 \rangle_T,
+\end{equation}
+where $R_{12}$ is the overlap of two independent replicas given $J$, and at $T=0$ the Gibbs measure is the uniform ground-state pair.
+
+Throughout, let $\phi(x) = (2\pi)^{-1/2}e^{-x^2/2}$ and $\Phi(x) = \int_{-\infty}^x \phi(s)\,ds$ denote the standard normal density and distribution function,\phantomsection\label{def:phiPhi} set $\alpha = 2\phi(0) = \sqrt{2/\pi}$,\phantomsection\label{def:alpha} and define the universal crossover profile\phantomsection\label{def:Fprof}
+\begin{equation}\label{eq:F_def}
+ F(s) = 2\int_0^1 (1-x)e^{-sx}\,dx = \frac{2(s - 1 + e^{-s})}{s^2} \quad (s > 0), \qquad F(0) = 1.
+\end{equation}
+Our first main theorem shows that a single finite positive zero-gap wall-size measure $\nu_w$ on $\Z_{\ge w}$, defined explicitly in~\eqref{eq:nuw_def}, governs simultaneously the end-twist energy, Ornstein--Uhlenbeck bond chaos, and the random low-temperature spin-glass susceptibility, not only at fixed width $w$ but also along diverging widths.
+
+\begin{theorem}[Gaussian strip crossover]\label{thm:crossover}
+Let $w \ge 1$ be fixed, or let $w = w_n \ge 1$ satisfy eventually
+\begin{equation}\label{eq:log_regime}
+ w\log(w+1) \le 10^{-3}\log n.
+\end{equation}
+There exists a finite positive measure $\nu_w$ on integers $m \ge w$, given by~\eqref{eq:nuw_def}, with thermal rate $r_w = \sum_{m\ge w}\nu_w(m)$ and noise rate $b_w = \sum_{m\ge w}\sqrt{m/(2\pi)}\,\nu_w(m)$.\label{def:rates}
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item $n r_w D$ converges in law and in every fixed positive moment to $\mathrm{Exp}(1)$. With probability tending to $1$, the wall between the clamped minimizers localizes inside a segment of length $o(n)$, its normalized position converges to $\mathrm{Unif}(0,1)$ independently of $n r_w D$, and its bond count has asymptotic law $\nu_w/r_w$ in the coupling sense of Section~\ref{sec:poisson}.
+ \item If $n b_w a \to h \in [0,\infty)$, then $R_a$ converges in law to
+ \begin{equation}\label{eq:Ih_def}
+  I_h = \int_0^1 (-1)^{P_h(x)}\,dx,
+ \end{equation}
+ where $P_h$ is a rate-$h$ Poisson process starting at $0$; in particular $\E[R_a^2] \to F(2h)$. If $n b_w a \to \infty$, then $\E[R_a^2] \to 0$. Consequently, mean-square site chaos occurs if and only if $n b_w \sqrt{p} \to \infty$; at fixed $w$, $p n^2 \to 0$ implies $\E[R_a^2]\to 1$ while $p n^2 \to c$ yields $\E[R_a^2] \to F(2b_w\sqrt{2c})$, resolving~\cite[Section~1.5, item~4]{pei_strips_2026}.
+ \item Let $\Pi$ be a unit-intensity Poisson point process on $(0,1)\times(0,\infty)$. If $n r_w T \to t \in (0,\infty)$, then jointly
+ \begin{align}\label{eq:joint_thermal}
+  \bigl(n r_w D,\, X_n(T)\bigr) &\Longrightarrow \Bigl(\min_{(x,y)\in\Pi} y,\; \calX_t\Bigr), \nonumber\\
+  \calX_t &= 2\iint_{0<u<v<1} \prod_{\substack{(x,y)\in\Pi\\ u<x<v}} \tanh^2(y/t)\,du\,dv,
+ \end{align}
+ simultaneously for finitely many temperatures. Moreover $\E[\calX_t] = F(t)$ and $\Var(\calX_t) > 0$. If $n r_w T \to 0$, then $\E[X_n(T)] \to 1$.
+ \item The rates obey the uniform bounds
+ \begin{align}\label{eq:rate_bounds}
+  \sum_{m\ge w} m\,\nu_w(m) &\le \sqrt{\frac{2}{\pi}}\,(2w-1), \qquad
+  0 < r_w \le \sqrt{\frac{2}{\pi}}\,\frac{2w-1}{w}, \nonumber\\
+  \sqrt{w} &\le \frac{\sqrt{2\pi}\,b_w}{r_w} \le \sqrt{\frac{\sqrt{2/\pi}\,(2w-1)}{r_w}},
+ \end{align}
+ with exact one-dimensional values $r_1 = \sqrt{2/\pi}$ and $b_1 = 1/\pi$.
+\end{enumerate}
+\end{theorem}
+
+The noise rate $b_w$ also determines the exact high-degree Hermite spectrum of ground-state spin correlations, connecting bond rotation directly to the spectral framework of~\cite{chowdhury_ganguly_2025}.
+
+\begin{corollary}[$1/2$-stable Hermite spectral law]\label{cor:spectral}
+Under the hypotheses of Theorem~\ref{thm:crossover}, let $f(J) = \sigma_u(J)\sigma_v(J)$ for free ground states at sites $u, v$ whose column separation divided by $n$ tends to $d > 0$ (arbitrary rows). Writing $K$ for the random total polynomial degree sampled according to the squared orthonormal Fourier--Hermite coefficients of $f$,\label{def:Kdeg}
+\begin{equation}\label{eq:stable_law}
+ \frac{K}{(n b_w)^2} \Longrightarrow Y_d, \qquad \E[e^{-s Y_d}] = e^{-2d\sqrt{2s}} \qquad (s \ge 0).
+\end{equation}
+\end{corollary}
+
+Next, we turn to general fixed finite connected simple cross-sections $\Lambda$ with $w = |V(\Lambda)|$ vertices, addressing the remaining three open problems of~\cite[Section~1.5]{pei_strips_2026}: transverse bond sensitivity (item~3), ground-state uniqueness for arbitrary atomless laws including purely antiferromagnetic odd cylinders (item~2), and fixed-end resampling chaos (item~5).
+
+\begin{theorem}[Transverse sensitivity and exact bulk coefficient]\label{thm:transverse}
+Fix a connected simple cross-section $\Lambda$ with $w \ge 2$ vertices, and suppose the independent bond couplings have a common density bounded above on $\R$ and bounded below by a positive constant almost everywhere on $[-\delta,\delta]$ for some $\delta > 0$. Let $\tau$ specify an edge type (one fixed vertex of $\Lambda$ for longitudinal bonds or one fixed edge of $\Lambda$ for transverse bonds), and let $M_\tau$ count the changed bonds of type $\tau$ between $\sigma^{++}$ and $\sigma^{+-}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item For any transverse edge $e$ in a central column $j \in [n/4, 3n/4]$ and $n$ sufficiently large, with constants $c_w, C_w > 0$ depending on $\Lambda$ and the coupling law,
+ \begin{equation}\label{eq:transverse_sandwich}
+  \frac{c_w}{n} \le \Prob(\sigma_e^{++} \neq \sigma_e^{+-}) \le \Prob(\text{some pair of end assignments changes }\sigma_e) \le \frac{C_w}{n},
+ \end{equation}
+ resolving the lower bound in~\cite[Section~1.5, item~3]{pei_strips_2026}.
+ \item Using the renewal segment gap $V_0$ and changed bond set $W$ of Section~\ref{sec:general_cross}, the zero-gap functional $L(f) = \lim_{u\downarrow 0}(\mu_0 u)^{-1}\E[f(W)\ind_{V_0\le u}]$ exists for every mark $f$ bounded by a polynomial in $|W|$, $c_\tau = L(|W_\tau|)/L(1) \in (0,\infty)$,\label{def:ctau} and for an edge $e$ of type $\tau$ in column $j_n$ with $j_n/n \to x \in (0,1)$,
+ \begin{equation}\label{eq:bulk_ctau}
+  \lim_{n\to\infty} n\,\Prob(\sigma_e^{++} \neq \sigma_e^{+-})
+  = \lim_{n\to\infty} n\,\Prob(\text{some end assignments change }\sigma_e)
+  = \lim_{n\to\infty} \E[M_\tau] = c_\tau.
+ \end{equation}
+ Thus one aligned end reversal witnesses asymptotically all bulk sensitivity. For Gaussian bonds on $[n]\times[w]$, $\sum_\tau c_\tau = r_w^{-1}\sum_m m\,\nu_w(m)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Ground-state uniqueness for all atomless strip laws]\label{thm:atomless}
+On $\Z\times\Lambda$ with any fixed finite connected simple graph $\Lambda$ and independent identically distributed real atomless couplings, almost surely there is a unique infinite-volume ground-state pair (admitting no energy-lowering finite flip). Its bond products are determined locally from the disorder with an exponentially decaying tail for the required radius at every bond. In particular, uniqueness holds for purely antiferromagnetic couplings on odd cylinders of arbitrarily narrow support, resolving~\cite[Section~1.5, item~2]{pei_strips_2026}.
+\end{theorem}
+
+\begin{theorem}[Fixed-end resampling site-chaos threshold]\label{thm:resampling}
+Fix $\Lambda$ and suppose the common iid coupling law is atomless and dominates a positive multiple of Lebesgue measure on $[-\delta,\delta]$ for some $\delta > 0$. Form $J'$ by resampling each bond independently with probability $p$ from the same law. For any common deterministic end assignment, the mean-square site overlap between the ground states of $J$ and $J'$ tends to $0$ if and only if $np \to \infty$. When $np \to \infty$, the expected supremum of the squared overlap over separately chosen end assignments also tends to $0$, resolving~\cite[Section~1.5, item~5]{pei_strips_2026}.
+\end{theorem}
+
+The next group of theorems removes the elongated-strip restriction, establishing non-asymptotic bounds valid at \emph{arbitrary aspect ratios} ($n \ge 2$ or $n \ge 3$, any $w \ge 1$) for the open Gaussian rectangle $[n]\times[w]$ with $L = n-1$ seams. Define the finite-box marked zero-gap density\label{def:dnw}
+\begin{equation}\label{eq:dnw_def}
+ d_{n,w}(m) = \lim_{u\downarrow 0} u^{-1}\Prob(D \le u,\; M_D = m), \qquad d_{n,w} = \sum_{m\ge w} d_{n,w}(m), \qquad \lambda = \frac{d_{n,w}}{L}.
+\end{equation}
+Set $a_0 = 1/2$, $p_0 = \int_{a_0}^\infty \phi(s)\,ds = \Phi(-1/2)$, and define the explicit exponential floor\label{def:Aw}
+\begin{equation}\label{eq:Aw_def}
+ A_w = 2\phi(2a_0)\bigl[2a_0\phi(2a_0)\,p_0^2\bigr]^{w-1} = 2\phi(1)\bigl[\phi(1)\Phi(-1/2)^2\bigr]^{w-1}.
+\end{equation}
+
+\begin{theorem}[Finite-twist log-concave survival and rate floor]\label{thm:finite_survival}
+For every $n \ge 2$ and $w \ge 1$, the limits in~\eqref{eq:dnw_def} exist and satisfy
+\begin{equation}\label{eq:finite_slopes}
+ L A_w \le d_{n,w}(w) \le d_{n,w} \le 2\phi(0)\,\frac{Lw + (n-2)(w-1)}{w}, \qquad
+ \Prob(D > u) \le e^{-d_{n,w} u} \quad (u \ge 0).
+\end{equation}
+For fixed $w$ as $n\to\infty$, $d_{n,w}(m)/L \to \nu_w(m)$ and $d_{n,w}/L \to r_w$. Consequently $r_w \ge \nu_w(w) \ge A_w$ and $b_w \ge \sqrt{w/(2\pi)}\,A_w$. Moreover, whenever $w \le c\log L$ with $c < 1/\log(1/[\phi(1)p_0^2])$, $D \to 0$ in every fixed positive moment.
+\end{theorem}
+
+\begin{theorem}[Exponential exclusion of short walls]\label{thm:short_walls}
+There exist absolute constants $\delta, c, C > 0$ such that for every $n \ge 3$, $w \ge 1$, and $0 < u \le \infty$,
+\begin{equation}\label{eq:short_wall_bound}
+ \Prob\bigl(M_D \le (1+\delta)w \mid D \le u\bigr) \le C e^{-cw}.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:short_wall_cor}
+ \frac{1}{r_w}\sum_{m \le (1+\delta)w} \nu_w(m) \le C e^{-cw}, \qquad
+ \liminf_{w\to\infty} \frac{\sqrt{2\pi}\,b_w}{\sqrt{w}\,r_w} \ge \sqrt{1+\delta},
+\end{equation}
+and $\nu_w(w) = \exp(-\Theta(w))$.
+\end{theorem}
+
+\begin{proposition}[Forcing-free wall-length intensity floor]\label{prop:intensity_floor}
+For every $n \ge 2$ and $w \ge 1$,
+\begin{equation}\label{eq:intensity_floor}
+ \sqrt{\frac{2}{\pi}}\,L \le \lim_{u\downarrow 0} u^{-1}\E[H_D \ind_{D\le u}] \le \sqrt{\frac{2}{\pi}}\,L w,
+\end{equation}
+whence $\sum_{m\ge w} m\,\nu_w(m) \ge \sqrt{2/\pi}$ and $r_w \le \sqrt{2/\pi}$.
+\end{proposition}
+
+\begin{theorem}[Initial susceptibility loss slope]\label{thm:init_slope}
+In the free Gaussian rectangle, the disorder-averaged zero-temperature loss slope satisfies
+\begin{equation}\label{eq:init_slope}
+ s_{n,w} := \lim_{T\downarrow 0} \frac{1 - \E[X_n(T)]}{T} = \frac{1}{2}\sum_{e\in E} \E\!\left[\frac{2\phi(z_e)}{m_e}(1 - R_e^2)\right],
+ \qquad \left|s_{n,w} - \frac{n r_w}{3}\right| \le \frac{C w^2}{q},
+\end{equation}
+where $z_e$, $m_e$, and $R_e$ are the free-box threshold, wall size, and winner-pair overlap at edge $e$, and $q$ is the column-forcing probability of Section~\ref{sec:segments}. Under~\eqref{eq:log_regime}, $s_{n,w}/(n r_w) \to 1/3 = -F'(0)$.
+\end{theorem}
+
+\begin{corollary}[Terminal clamped-column thermal response]\label{cor:terminal}
+Let $Y(T) = \langle \sigma_{\mathrm{left}}\sigma_{\mathrm{right}} \rangle_T^2$\label{def:YT} be the squared thermal correlation between constant clamped terminal columns with free relative orientation. Then $\lim_{T\downarrow 0}(1-\E[Y(T)])/(LT) = \lambda$, and $\E[Y(T)] \to e^{-t}$ whenever~\eqref{eq:log_regime} holds (or $w$ is fixed) and $n r_w T \to t < \infty$.
+\end{corollary}
+
+To measure $r_w$ and sample the zero-gap wall law $\nu_w/r_w$ directly without small-energy histogramming, we connect the top-row edge-slice identity to finite-block path coalescence (related to max-plus memory loss~\cite{merlet_2004,gaubert_qu_2015}). On a block of $2k+1$ columns ($k\ge 1$), let $p_k = p_k(w)$\label{def:pk} be the probability that every pair of prescribed endpoint patterns (modulo spin reversal, with relative orientation optimized freely) produces the same middle column pattern modulo reversal. Write $t_i$ for the top horizontal edge at seam $i \in [L]$, with contracted-box threshold $z_{t_i}$, transmission indicator $B_{t_i}$, and difference set $W_{t_i}$. Let $\Prob_0$ and $\E_0$ denote the zero-gap wall law ($u\downarrow 0$ conditioned on $D\le u$, or its strip limit), and let $S$ be the horizontal seam span of the wall.\label{def:P0S}
+
+\begin{theorem}[Finite-block coalescence criterion and unbiased rate estimator]\label{thm:block_criterion}
+For every bounded function $G$ of the wall in the contracted box with right sign free,
+\begin{equation}\label{eq:top_slice}
+ \lambda\,\E_0[G] = \frac{1}{L}\sum_{i=1}^L \E\bigl[2\phi(z_{t_i})\,B_{t_i}\,G(W_{t_i})\bigr].
+\end{equation}
+With $\alpha = 2\phi(0)$, $b = 2k/p_k$, and $h = \lceil 32 b \log(4wb)\rceil$, both the finite-box and strip zero-gap laws satisfy
+\begin{equation}\label{eq:span_tail}
+ \lambda\,\Prob_0(S > s) \le 2e\alpha\,e^{-s/(2b)} \quad (s \ge 0), \qquad
+ \lambda \ge \frac{\alpha}{4wh}, \qquad \E_0[m] \le 4wh.
+\end{equation}
+Moreover, the single-sample estimator $\hat{\lambda} = L^{-1}\sum_{i=1}^L 2\phi(z_{t_i})B_{t_i}$ obeys\label{def:lamhat}
+\begin{equation}\label{eq:lamhat_bounds}
+ |\E[\hat{\lambda}] - r_w| \le \frac{2\alpha b}{L}, \qquad \Var(\hat{\lambda}) \le \frac{17\alpha^2 b}{L}.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Exact random-window zero-gap sampler]\label{cor:sampler}
+In a two-sided iid Gaussian strip, fix a seam and search outward in disjoint blocks of $2k$ steps until one coalescing block is found on each side; compute the contracted top slice on the bracketed box and accept the wall with probability $B_{t_i}\exp(-z_{t_i}^2/2)$. Each proposal succeeds with exact probability $r_w/\alpha$, the accepted wall has exact length law $\nu_w/r_w$, and the mean number of steps read per accepted draw is at most $(1+2b)\alpha/r_w$.
+\end{corollary}
+
+Simultaneous thermal and bond perturbations probe both the cross-replica overlap $X_n^\times(T,a) = N^{-2}\sum_{u,v}\langle\sigma_u\sigma_v\rangle_{T;J}\langle\sigma_u\sigma_v\rangle_{T;J(a)}$\label{def:Xcross} and the disorder covariance between $X_n(T;J)$ and $X_n(T;J(a))$.
+
+\begin{theorem}[Simultaneous thermal--bond response and disorder covariance]\label{thm:simultaneous}
+Fix $w \ge 1$ and suppose $LT \to \tau > 0$ and $La \to c \ge 0$. Set $t = r_w \tau$, $D_m^* = c\sqrt{m}\,G$ with $G \sim N(0,1)$, and
+\begin{align}\label{eq:Kw_H2}
+ K_w(\tau, c) &= \sum_{m\ge w} \nu_w(m)\,\E\bigl[D_m^* \coth(D_m^*/\tau)\bigr], \\
+ H_2(z) &= \frac{1}{2}\int_{\R}\sech^2(u)\sech^2(u+z)\,du = \frac{2(z\coth z - 1)}{\sinh^2 z}, \nonumber
+\end{align}
+with $H_2(0) = 2/3$ and $D_m^*\coth(D_m^*/\tau)|_{D_m^*=0} = \tau$. Then
+\begin{equation}\label{eq:cross_and_cov}
+ \E[X_n^\times(T,a)] \longrightarrow F\bigl(K_w(\tau, c)\bigr), \qquad
+ \Cov\bigl(X_n(T;J),\, X_n(T;J(a))\bigr) \longrightarrow C(t, \kappa),
+\end{equation}
+where $\kappa = \tau\sum_{m\ge w}\nu_w(m)\,\E[H_2(D_m^*/\tau)]$ and
+\begin{equation}\label{eq:Ctk_def}
+ C(t, k) = 16\iint_{\substack{y,r>0\\ y+r<1}} (1-y-r)r\,e^{-t(r+2y)}(e^{ky}-1)\,dr\,dy.
+\end{equation}
+In particular $K_w(\tau,c) = r_w\tau + \frac{c^2}{3\tau}\sum_m m\nu_w(m) + o(c^2)$ as $c\downarrow 0$ and $K_w(\tau,c) \to 2 b_w c$ as $\tau\downarrow 0$. If $n r_w T \to t_* > 0$ and $na \to \infty$ (even with $a\to 0$), then $(X_n(T;J), X_n(T;J(a)))$ converges jointly in law to two independent copies of $\calX_{t_*}$.
+\end{theorem}
+
+Finally, we establish the exact geometry of single-face boundary perturbations, an unconditional exponential coalescence radius, and sharp one-step asymptotics. For $m$ longitudinal steps, let $(T_m A)(y) = \max_x\{A(x) + K_m(x,y)\}$ be the max-plus transfer operator on column patterns modulo reversal (including verticals on the first $m$ columns), with Dobrushin contraction coefficient $\rho_m = \sup_{\osc(A-B)>0}\E[\osc(T_m A - T_m B)]/\osc(A-B)$.\label{def:rhom} Let $q_m^*$ be the probability that a free left face with half-variance verticals ($s=1/2$) attains a single pattern across all prescribed right pins.\label{def:qmstar} On a seam of magnitudes $a_i = |J_i|$, denote the smaller cut mass at row break $j$ by $c_j = \min(\sum_{i\le j}a_i, \sum_{i>j}a_i)$.\label{def:cj}
+
+\begin{theorem}[Perimeter rigidity, exponential coalescence radius, and exact radius-one costs]\label{thm:one_step}
+In an open Gaussian rectangle of $m \ge 1$ steps with prescribed right pattern (orientation immaterial) and $w \ge 2$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item Flipping a single vertical product on the right face changes \emph{exactly one} bond product on the remaining three sides of the perimeter. Consequently, the map from right patterns to attained left patterns is nonexpansive in vertical-product Hamming distance, and variation of the left pattern over all pins is equivalent to variation of its outer-spin product.
+ \item For the half-variance free left end, $\sum_{m\ge 1}(1 - q_m^*) \le e^{12w}$; consequently, for the standard Gaussian model there exists an integer $k \le e^{18w}$ with $1 - p_k(w) \le e^{-4w}$.
+ \item At radius one ($m=1$, middle verticals $v_j$, seam cut masses $c_{1j}, c_{2j}$), coalescence holds almost surely if and only if $|v_j| > c_{1j} + c_{2j}$ for all $1\le j < w$, and
+ \begin{align}\label{eq:radius1_costs}
+  1 - \rho_1(w) &= \E\!\left[\prod_{j=1}^{w-1} 2\Phi(-c_j)\right], \\
+  \log\bigl(1 - \rho_1(w)\bigr) &= -w\log w + O(w), \qquad \log p_1(w) = -2w\log w + O(w). \nonumber
+ \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Exact one-step single-product variation law]\label{prop:one_step_law}
+At $m=1$ with free-face vertical variance $s \in \{1/2, 1\}$ and $Z = \sqrt{2s/\pi}$, let $S_j$ be the event that only the free vertical product at break $j \in \{1,\dots,w-1\}$ varies over all right pins, let $t = |v_j|$, and let $D_j$ be the fraction of pin-cube edges in direction $j$ detecting this change.\label{def:SjDj} Split rows into groups of sizes $j$ and $w-j$ with total seam masses $M_1, M_2$, and for each internal break write $I$ for the seam mass toward $j$ and $O$ away from $j$. Up to null sets, $S_j$ holds if and only if
+\begin{equation}\label{eq:Sj_crit}
+ M_1, M_2 > t \qquad\text{and}\qquad |v_i| > \min(O, I+t) \quad\text{at every internal break } i.
+\end{equation}
+Let $P_l = \Prob(\forall i \in [l-1]: |v_i| > c_i)$ for an $l$-row group (with $P_1=1$). Then $P_l \sim (2\alpha Z)^{l-1}/(l-1)!$ as $l\to\infty$, and uniformly in $j$ as $w\to\infty$,
+\begin{equation}\label{eq:Sj_asymp}
+ \Prob(S_j) \sim \frac{4}{\pi w} P_j P_{w-j}, \qquad
+ \mathcal{L}(w t \mid S_j) \xrightarrow{\;\TV\;} \mathrm{Exp}\!\left(\frac{1}{2Z}\right), \qquad
+ \E[1 - D_j \mid S_j] = O\!\left(\frac{1}{w}\right).
+\end{equation}
+Summing over $j$ gives $\Prob(\bigcup_{j=1}^{w-1} S_j) \sim \frac{4}{\pi w}\frac{(4\alpha Z)^{w-2}}{(w-2)!}$, and given $\bigcup_j S_j$ the break position differs in total variation by $o(1)$ from $1 + \mathrm{Bin}(w-2, 1/2)$.
+\end{proposition}
+
+Section~\ref{sec:poisson} proves Theorem~\ref{thm:crossover} and Corollary~\ref{cor:spectral} via smooth randomized column forcing and marked Poisson coupling. Section~\ref{sec:general_cross} proves Theorems~\ref{thm:transverse}--\ref{thm:resampling}. Section~\ref{sec:arbitrary} proves Theorems~\ref{thm:finite_survival}--\ref{thm:init_slope}, Proposition~\ref{prop:intensity_floor}, and Corollary~\ref{cor:terminal}. Section~\ref{sec:coalescence_mixed} proves Theorems~\ref{thm:block_criterion}--\ref{thm:one_step}, Corollary~\ref{cor:sampler}, and Proposition~\ref{prop:one_step_law}. Section~\ref{sec:numerics} reports our $55$-digit ball-arithmetic evaluations, exact bitwise dynamic-programming and finite-temperature transfer-matrix checks, importance-sampling estimates, and software validation of a $31$-bit-uniform conditional-table backward sampler.
+
+% ===========================================================================
+\section{Independent Segments and the Gaussian Crossover}\label{sec:poisson}
+% ===========================================================================
+
+\subsection{Smooth randomized column forcing}\label{sec:segments}
+
+Following the rigid-column decomposition of Pei~\cite[Lemmas~2.5--2.6, 3.1, and~3.3]{pei_strips_2026}, we introduce a randomized smooth acceptance rule on even internal columns that preserves smooth conditional densities. Test each even internal column $j \in \{2, 4, \dots, 2\lfloor(n-1)/2\rfloor\}$ independently using independent uniform variables (also independent of $Z$). Accept column $j$ with probability equal to the product of smooth functions $f_e(J_e) \in [0,1]$ over all bonds incident to column $j$: for each of its $w-1$ internal verticals, take a smooth bump supported in $(2,3)$ and equal to $1$ on $[2.3, 2.7]$; for each of its $2w$ incident horizontals, take $\psi(w J_e)$ where $\psi\in C_c^\infty(-1/8, 1/8)$ is even, maps into $[0,1]$, and equals $1$ on $[-1/16, 1/16]$.
+
+Because the tested columns are separated by at least two steps, the tests use disjoint bond sets and have a common acceptance probability $q$\label{def:qprob} satisfying
+\begin{equation}\label{eq:q_bounds}
+ e^{-2w\log w - C w} \le q \le \frac{1}{2}
+\end{equation}
+for an absolute constant $C > 0$. On an accepted column, any nonconstant spin pattern loses at least $4$ on internal verticals against all-plus, while all $2w$ incident horizontals can contribute at most $2\cdot 2w/(8w) = 1/2$. Hence every accepted column is constant in both free and clamped ground states, retaining a margin of at least $2$ under bond perturbations of at most $1/(16w)$ per edge. At temperature $T > 0$, conditioning on outside spins, the Gibbs probability of violating constancy on an accepted column is at most $2^w e^{-2/T}$.
+
+Between two consecutive accepted columns, form a \emph{complete segment} consisting of all intervening edges including the incident horizontals of the two accepted columns and excluding their internal verticals, contracting each accepted column to a single sign. By the product acceptance rule, conditional on success the incident bonds remain independent, so left and right halves of an accepted column are independent. On a failed test, the conditional density relative to the Gaussian product is $(1 - \prod f_e)/(1-q)$. Consequently, in a semi-infinite strip, complete segments after the first success are independent and identically distributed with horizontal length $\ell = 2G$, where $\Prob(G=k) = q(1-q)^{k-1}$ ($k \ge 1$) and mean $\mu = \E[\ell] = 2/q$.\label{def:mu}
+
+Fix the left sign of a segment to $+1$ and maximize the score $S = \sum_e J_e s_e$ over admissible bond-product vectors $s_e = \sigma_u\sigma_v$, recording the right sign as the \emph{parity}. In a free strip, every segment realizes its unconstrained maximum independently by sign propagation. In a clamped strip, preferred parities multiply to one end sign; the opposite sign requires an odd number of segment reversals, so by strict positivity and almost-sure distinctness of segment parity gaps, its optimum flips precisely the single piece (complete segment or end piece) of smallest parity half-gap (\emph{minimum rule}).
+
+\subsection{The marked small-gap measure $\nu_w$}\label{sec:marked_gap}
+
+For each edge $e$ in a complete segment of $M \le 2w\ell$ bonds, maximize the score with $J_e$ omitted separately over $s_e = +1$ and $s_e = -1$ (skipping empty classes), obtaining reduced winners $s^+, s^-$ with scores $A_+, A_-$ and threshold $z_e = (A_- - A_+)/2$.\label{def:ze} Let $m_e$ be the Hamming distance between $s^+$ and $s^-$ and let $B_e = \ind\{\text{opposite parities}\}$. Whenever $B_e = 1$, multiplying bond products along the $w$ edge-disjoint longitudinal rows forces $m_e \ge w$. Writing $g_\ell$ for the length-conditioned density and $j$ for all coordinates except $e$, define
+\begin{equation}\label{eq:nuw_def}
+ \nu_w(m) = \frac{2}{\mu}\,\E_\ell\!\left[\sum_e \int g_\ell(j, z_e(j))\,\frac{B_e\,\ind_{m_e = m}}{m_e}\,dj\right].
+\end{equation}
+Here and below $C$ denotes a positive absolute constant that may change from line to line. For any one or two selected coordinates, integrating over the remaining variables the supremum of $g_\ell$ over the selected coordinates is at most $Cw$ or $Cw^2$, respectively; for one coordinate with its first derivative, the bound is $Cw^2$ (since a successful horizontal has normalizing integral $\ge c/w$ and cutoff derivative $\le Cw$, while a failed group has density bounded by twice the Gaussian product).
+
+Let $U$ be half the gap between the top two scores of a segment (across all parities), with transmission indicator $B$ and difference count $m_*$. For any measurable $|f_m(u)| \le 1$ supported on $[0,H]$,
+\begin{equation}\label{eq:marked_approx}
+ \left|\E[B f_{m_*}(U)] - \mu\sum_{m\ge w}\nu_w(m)\int_0^H f_m(u)\,du\right| \le C w^2 \E[(1+M)^3]\,H^2,
+\end{equation}
+together with $\Prob(U \le H \mid \ell) \le Cw M H$ and $\Prob(\text{three scores within }2H\text{ of max} \mid \ell) \le Cw^2 M^2 H^2$. Indeed, three distinct binary vectors are separated by two coordinates; on the corresponding $2$-coordinate square, taking the best score in each corner leaves three corners within $2H$ of the maximum, hence a corner with two adjacent neighbors whose score differences have slopes $\pm 2$ on separate axes, restricting each side length to at most $2H$ and the allowed area to at most $4H^2$ (giving the $O(w^2 M^2 H^2)$ triple bound). Summing $B_e f_{m_e}(|J_e - z_e|)/m_e$ over all edges counts every transmitting top pair with total weight $1$ outside the triple event (where at most $M$ extra edge terms can fire, yielding the factor $(1+M)^3$ in~\eqref{eq:marked_approx}, and geometric length tails dominate polynomial-weighted marks at fixed $w$), while replacing $g_\ell(j, z_e \pm u)$ by $g_\ell(j, z_e)$ incurs $O(w^2 M H^2)$, proving~\eqref{eq:marked_approx}.
+
+To see positivity of $r_w$, consider a length-$2$ segment (probability $q$) whose middle column verticals lie in $[2.3, 2.7]$ (probability $\ge e^{-Cw}$). The middle column is rigid, so the effective half-gap is $\min(|A|, |B'|)$ for two independent sums of $w$ accepted horizontals. Keeping the first $w-1$ partial sums of $A$ in $[-1/(64w), 1/(64w)]$ gives density at zero bounded below by $e^{-Cw}$, hence $r_w \ge q^2 e^{-Cw}$ via~\eqref{eq:marked_approx}. For $w=1$, longitudinal products are independent, yielding $r_1 = 2\phi(0) = \sqrt{2/\pi}$ and $b_1 = \sqrt{1/(2\pi)}\,r_1 = 1/\pi$. For the upper bound in~\eqref{eq:rate_bounds}, fix $w$ and count in a free box all $m_*$ differing edges of complete segments with $B=1$ and $U \le H$: each such edge admits a global competitor losing at most $2H$, so $|J_e - z_e^{\mathrm{box}}| \le H$. Since the edges are disjoint across segments, the expected count per column is at most $2\phi(0)(2w-1)H$. Dividing by $H$, letting $n\to\infty$ via renewal sandwiching $\lfloor(1\pm\epsilon)n/\mu\rfloor$, and letting $H\downarrow 0$ yields $\sum_m m\,\nu_w(m) \le \sqrt{2/\pi}\,(2w-1)$, from which the remaining bounds in~\eqref{eq:rate_bounds} follow by $m \ge w$ and Cauchy--Schwarz.
+
+\subsection{Proof of Theorem~\ref{thm:crossover} and Corollary~\ref{cor:spectral}}\label{sec:proof_thm1}
+
+\begin{proof}[Proof of Theorem~\ref{thm:crossover}]
+Under~\eqref{eq:log_regime} (or fixed $w$),~\eqref{eq:q_bounds} and $r_w \ge q^2 e^{-Cw}$ give for all large $n$:
+$w \le n^{0.001}$, $q \ge n^{-0.003}$, $r_w, b_w \ge n^{-0.007}$, and $\mu \le 2n^{0.003}$. Set $H = n^{-0.95}$. By the geometric tail of $\ell$, among the first $2n$ segments and both end pieces all lengths are at most $n^{0.01}$ (so $M \le n^{0.02}$) and at least one success occurs except with superpolynomially small probability. The union probability of any triple event or any near tie in the two end pieces is $o(1)$ by Section~\ref{sec:marked_gap}.
+
+\emph{Part (i) (Poisson coupling and end-twist).} By Kolmogorov's maximal inequality (via first-crossing variance expansion), partial sums of the first $2n$ lengths deviate from their means by at most $n^{0.7}$ with probability $1-o(1)$, so we replace the stopped renewal segments by the first $k = \lfloor n/\mu\rfloor$ iid segments placed at $x_i = i\mu/n$, with position error $\le 3n^{-0.3}$ and no near tie in the $O(n^{0.7})$ boundary buffer with high probability. For each transmitting near tie, record $(x_i, y_i = nr_w U_i, m_i)$ on any fixed window $0 < y \le A$. By~\eqref{eq:marked_approx}, each independent index has subprobability law within total variation $O(w^2\E[(1+M)^3]H^2)$ of $(\mu/n)\,dy\,\nu_w(m)/r_w$, summing to $o(1)$ over $n$ indices. Coupling each Bernoulli trial of parameter $z = A\mu/n$ to $\mathrm{Pois}(z)$ costs $\le 2z^2$ per cell, summing to $o(1)$ (including the final partial cell of mass $\le A\mu/n$). Hence the marked points on $(0,1)\times(0,A]$ couple to the unit Poisson process with independent marks $\nu_w/r_w$ with vanishing mismatch probability and $o_{\Prob}(1)$ maximum position error. The minimum rule gives convergence in distribution of $n r_w D$, its uniform location, and its mark law as $A\to\infty$. For moments, the first $\lfloor n/(2\mu)\rfloor$ segments fit after the first success except with probability $e^{-c' nq}$, and~\eqref{eq:marked_approx} bounds $\Prob(nr_w D > z) \le e^{-cz} + O(e^{-c'nq})$ for $0 \le z \le n r_w H$; above $n r_w H$, $D$ is bounded by the last seam's $\ell^1$ norm, whose moments are polynomial in $n$, establishing convergence of all fixed positive moments via Cauchy--Schwarz.
+
+\emph{Part (ii) (Bond rotation and site chaos).} Suppose $n b_w a \to h < \infty$, so $a \le C n^{-0.993}$. On the first $n^2$ underlying columns (before selecting successes), all $|J_e|, |Z_e| \le \log n$ with probability $1-o(1)$. Then all accepted columns stay rigid under $J(a)$ and every segment score changes by at most $2Ma\log n = o(H)$. Before conditioning on the noise truncation, the rotated half-gap of a transmitting top pair conditional on $J$ and the tests is $U\cos a + \sqrt{m_*}\sin a\,G_i$ with independent $G_i \sim N(0,1)$ across disjoint segments. Truncating to $M \le n^{0.02}$ (whose complement has superpolynomially small weighted mass) ensures $H/(\sqrt{M}\tan a) \ge c n^{0.033}$, so extending the integral from $[0, H]$ to $[0,\infty)$ changes it by a superpolynomially small error. Using~\eqref{eq:marked_approx} and $\int_0^\infty \Phi(-x)\,dx = (2\pi)^{-1/2}$, the per-segment switch probability for $a > 0$ is
+\begin{equation}\label{eq:switch_prob}
+ \pi_a = \E\bigl[B\ind_{U\le H,\, M\le n^{0.02}}\Phi(-U/(\sqrt{m_*}\tan a))\bigr] = \mu b_w \tan a + o(1/n).
+\end{equation}
+The independent switches therefore couple to a rate-$h$ Poisson process $P_h$ on $(0,1)$. Orienting free winners to agree at $(1,1)$, outside the $O(n^{0.1})$ near-tie pieces (total site fraction $o(1)$) the overlap spin $\sigma_v(J)\sigma_v(J(a))$ equals $(-1)^{P_h(x)}$, proving $R_a \Rightarrow I_h$. Since $\E[(-1)^{P_h(v)-P_h(u)}] = e^{-2h|v-u|}$, integrating over $u,v\in(0,1)$ yields $\E[R_a^2] \to F(2h)$. For deterministic sites at limiting separation $d > 0$, a union bound over the $O(n^{0.7})$ indices in the position-error window shows they avoid near-tie pieces with probability $1-o(1)$, giving $\E[f(J)f(J(a))] \to e^{-2hd}$.
+
+For $n b_w a \to \infty$, define the Ornstein--Uhlenbeck semigroup $(T_\rho g)(x) = \E[g(\rho x + \sqrt{1-\rho^2}\,Z)]$. Self-adjointness, contraction, and $T_\rho T_\eta = T_{\rho\eta}$ give $\E[g(J)g(J(a))] = \|T_{\sqrt{\cos a}} g\|_2^2$, which is nonnegative and nonincreasing in $a$. Summing over all spin products $g(J) = \sigma_u(J)\sigma_v(J)$ proves monotonicity of $\E[R_a^2]$ in $a$. Comparing with $a' = A/(nb_w)$ and letting $A\to\infty$ gives $\E[R_a^2] \to 0$. Since $p = 2\sin^2(a/2)$, mean-square chaos holds if and only if $nb_w\sqrt{p}\to\infty$.
+
+\emph{Part (iii) (Thermal susceptibility).} Assume $0 < T \le C/(n r_w)$. Conditioning the Gibbs measure on all accepted columns being constant costs at most $n 2^w e^{-2/T} = o(1)$ in total variation, after which segment parities are conditionally independent given $J$. On the high-probability event of Part~(i), omitting states more than $2H$ below each segment maximum discards relative Gibbs mass at most $2^{M+1}e^{-2H/T} = o(n^{-10})$ (since $H/T \ge c n^{0.043}$ and $M \le n^{0.02}$). Thus a transmitting near tie contributes squared parity mean $\tanh^2(U/T)$, while non-transmitting pieces contribute $1$. Discarding the $o(1)$ site fraction of near-tie and end pieces (retaining actual segment positions until truncating in height), $X_n(T)$ differs by $o_{\Prob}(1)$ from $2\iint_{0<u<v<1}\prod_{u<x<v} \tanh^2(y/(nr_wT))\,du\,dv$. The coupled Poisson process on $(0,1)\times(0,A]$ gives~\eqref{eq:joint_thermal} truncated at height $A$; for the tail $y > A$, telescoping bounds product loss by the sum of deficits $\sech^2(y/(nr_w T))$, whose expectation is bounded by $\int_A^\infty \sech^2(y/(nr_w T))\,dy + o(1)$, tending to $0$ as $A\to\infty$ (and already at $A=0$ when $nr_w T \to 0$). Since $\int_0^\infty \sech^2(y/t)\,dy = t$ and $\int_0^\infty \sech^4(y/t)\,dy = 2t/3$, Campbell's exponential product formula yields $\E[\prod_{x\in(u,v)}\tanh^2(y/t)] = e^{-t(v-u)}$, whence $\E[\calX_t] = F(t)$, and for any two intervals $I, J' \subset (0,1)$,
+\begin{equation}\label{eq:two_interval_prod}
+ \E\!\left[\prod_{x\in I}\tanh^2(y/t)\prod_{x\in J'}\tanh^2(y/t)\right] = e^{-t(|I|+|J'|) + (2t/3)|I\cap J'|}.
+\end{equation}
+Subtracting $e^{-t(|I|+|J'|)}$ yields a nonnegative integrand strictly positive on overlapping pairs, proving $\Var(\calX_t) > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:spectral}]
+In the orthonormal tensor-product Hermite basis on $\R^E$, $T_\rho$ multiplies every $k$th Hermite chaos element by $\rho^k$. Since $f(J)^2 = 1$, the squared Hermite coefficients sum to $1$ and define a probability law for the total degree $K$ with generating function $\E[\rho^K] = \E[f(J)f(J(a))]$ at $\rho = \cos a$. Setting $\rho = e^{-s/(nb_w)^2}$ gives $nb_w a \to \sqrt{2s}$, so Part~(ii) of Theorem~\ref{thm:crossover} yields $\E[e^{-s K/(nb_w)^2}] \to e^{-2d\sqrt{2s}}$. For $c = 2d\sqrt{2}$, the density $c(4\pi)^{-1/2} y^{-3/2} e^{-c^2/(4y)}$ ($y>0$) has Laplace transform $e^{-c\sqrt{s}}$ by substituting $v = c/(2\sqrt{y})$ and differentiating $\int_0^\infty e^{-v^2 - z^2/v^2}\,dv$ in $z = c\sqrt{s}/2$. Mapping $x \mapsto e^{-x} \in [0,1]$, convergence of all integer moments implies weak convergence by Bernstein polynomial approximation, and the inverse map is continuous since $\Prob(e^{-Y_d} = 0) = 0$ (as $Y_d < \infty$ almost surely).
+\end{proof}
+
+% ===========================================================================
+\section{General Cross-Sections: Transverse Sensitivity, Atomless Uniqueness, and Resampling}\label{sec:general_cross}
+% ===========================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:transverse}]
+Set $K = \delta/2$ and $\epsilon = K/(32w)$. On an alternating test grid of columns separated by two steps, accept a tested column iff all its transverse edges lie in $[K, 3K/2]$ and all incident longitudinal edges lie in $[-\epsilon, \epsilon]$, occurring independently with fixed probability $q_0 \in (0,1)$ and mean segment length $\mu_0 = 2/q_0$. On an accepted column, breaking constancy loses at least $2K - 4w\epsilon > 0$, enforcing rigidity. Conditional on length $l$, one- and two-coordinate essential-supremum density integrals are bounded by $C_w$, so any piece of length $l$ has $\Prob(V_0 \le u \mid \ell = l) \le C l u$ (all constants below may depend on $\Lambda$ and the coupling law).
+
+\emph{Lower-bound construction for a transverse edge $e$ and positivity of $L(|W_\tau|)$.} For the lower bound in~\eqref{eq:transverse_sandwich}, choose the test-grid phase opposite to the observed column $j_n$ so that $j_n$ lies midway between two tested columns. Pick a spanning tree of $\Lambda$ containing $e$; deleting $e$ splits $V(\Lambda)$ into two connected nonempty groups. On the length-$2$ segment centered at $j_n$, require both flanking columns to be accepted, and in the middle column require \emph{every intra-group transverse edge} (including non-tree chords) to lie in $[K, 3K/2]$, all other non-$e$ inter-group transverse edges to have modulus $< \epsilon/[100(1+|E(\Lambda)|)]$ (total $\le \epsilon/100$), one longitudinal bond from the left to the upper group and one from the lower group to the right to lie in $[\epsilon/2, 3\epsilon/4]$, and all remaining incident horizontals to have modulus $< \epsilon/(100w)$ (total $\le 2\epsilon/100$). Requiring the sum of $J_e$ with the signed remaining cross-group horizontals and extra inter-group transverse bonds to have modulus at most $u$ ($0 < u \le \epsilon/16$) places $J_e$ in an interval of length $2u$ inside $[-(u+3\epsilon/100), u+3\epsilon/100] \subset [-\delta,\delta]$, with conditional probability $\ge c u$. For either end parity, every intra-group transverse edge is forced positive, and the upper group copies the left sign while the lower group copies the right sign: any competing pattern loses at least $\epsilon$ on forced intra-group or designated horizontal edges against a gain of at most $2(|J_e| + 3\epsilon/100) < \epsilon$. The variable score equals this combined sum times end parity, so $V_0 \le u$ and $e$ flips between parities. Choosing $u = a_0/n$ with $a_0 > 0$ small makes all other segment gaps exceed $u$ with probability $\ge 1/2$, proving the lower bound in~\eqref{eq:transverse_sandwich}. For any specified longitudinal edge type $\tau$, an analogous length-$2$ construction with all middle transverse edges in $[K, 3K/2]$, left seam sum in $[-u, u]$, and right seam sum in $[\epsilon/4, \epsilon/2]$ forces the middle column rigid and flips every left-seam edge, ensuring $L(|W_\tau|) > 0$ for all types $\tau$.
+
+For the upper bound in~\eqref{eq:transverse_sandwich}, bracket $j_n$ by its nearest accepted columns (separation $l$ has geometric tail). Whenever $l \le n/4$, at least one exterior side has order-$n$ room and contains $\lfloor c_0 n\rfloor$ iid complete segments except with probability $O(e^{-cn})$; their minimum gap $Y$ satisfies $\Prob(Y > u) \le e^{-cnu} + O(e^{-cn})$ for $u \le u_0$. Changing $\sigma_e$ under some boundary pair requires the central gap to be at most $Y$, yielding conditional probability $\le C l\,\E[\min(Y,u_0)] + \Prob(Y>u_0) \le C' l/n + O(e^{-cn})$; longer brackets $l > n/4$ have exponentially small probability. Averaging over $l$ completes~\eqref{eq:transverse_sandwich}.
+
+\emph{Exact bulk coefficient~\eqref{eq:bulk_ctau}.} Extend the iid disorder to $\Z\times\Lambda$, randomize the full test-grid phase by a fair coin, and index each complete segment half-open from its left anchor; in the stationary covering of any fixed column, each even length $l \ge 2$ and offset $0 \le i < l$ carries joint weight $q_0^2(1-q_0)^{l/2-1}/2$. \phantomsection\label{def:Ali}Let $A_{l,i}(v)$ denote the conditional probability (given length $l$) that $V_0 \le v$ and the edge of type $\tau$ at offset $i$ changes between the parity winners (defined as $0$ for a transverse edge lying on the left anchor $i=0$). At fixed $l$, the hard-test density is a finite linear combination of products of bounded $L^1$ one-dimensional densities. Partitioning the non-$e$ coordinates by the two reduced winners on each edge slice, freezing the partition in all coordinates other than $e$ and a second differing edge (which exists because $m_e \ge w \ge 2$), and bounding the integrated shift difference by the $L^1$ translation modulus of that second factor shows that $A_{l,i}'(0+)$ exists without requiring continuity of the bond density (the triple-event bound permits the parity mark); summing over $l$ establishes existence and positivity of $L(1) = r$ and $L(|W_\tau|)$, with $c_\tau = L(|W_\tau|)/L(1) \in (0,\infty)$.
+
+For a bulk column $j_n$ with $j_n/n \to x \in (0,1)$, the independent left and right exterior runs of lengths $\sim x n$ and $\sim (1-x)n$ have combined minimum gap $Y$ satisfying $nY \Rightarrow \mathrm{Exp}(r)$ and $n\,\E[\min(Y, u_0)] \to 1/r$: the aligned end-twist minimum includes both terminal end pieces while the arbitrary-end upper bound drops them, and by the segment-length bound the two terminal end pieces contribute $o(1)$ at scale $1/n$, squeezing both limits to $1/r$. Using the long-side domination $\le Cl + O(e^{-cn})$ for $l \le n/4$ and exponential tails for $l > n/4$, dominated convergence yields $n\,\E[A_{l,i}(Y)] \to A_{l,i}'(0+)/r$; summing over $(l, i)$ with the stationary covering weights proves the first two equalities in~\eqref{eq:bulk_ctau}. For $\E[M_\tau]$, summing over bulk columns in $[\eta n, (1-\eta)n]$ contributes $(1-2\eta)c_\tau + o(1)$. Every complete segment of length $l \le n/4$ starting in a boundary strip of width $\eta n$ (allowing up to $l$ extra starts for boundary crossings) has expected changed count $\le C l^2/n$ conditional on its anchors by the same long-side estimate; summing against the geometric length law bounds the boundary strip by $O(\eta) + O(1/n)$, while actual terminal pieces contribute $O(1/n)$. Letting $n\to\infty$ then $\eta\downarrow 0$ proves $\E[M_\tau] \to c_\tau$. In the Gaussian case, repeating with the smooth tests of Section~\ref{sec:segments} identifies $\sum_\tau c_\tau = r_w^{-1}\sum_m m\nu_w(m)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:atomless}]
+Since the coupling law is atomless, the isolated finite graph $\Lambda$ almost surely has a unique ground-state pair $\pm\tau$. Because a countable basis of open intervals covers the complement of the support by null sets, there exist a deterministic $\tau$, a gap $\Delta > 0$, and a product of open intervals of positive probability on which $\pm\tau$ beats every other transverse pattern on $\Lambda$ by at least $\Delta$ (take $\Delta=1$ if $w=1$). Pick a nonzero point $sA$ in the support ($s\in\{-1,1\}, A>0$), choose $\eta\in(0,A)$ with $4w\eta < \Delta$, and pick $k \in \N$ with $k\Delta > 4w(A+\eta)$.
+
+On a $(2k+1)$-column block $\{-k,\dots,k\}$, require every transverse coupling vector to lie in the above product neighborhood and every internal longitudinal coupling to lie in $s(A-\eta, A+\eta)$, an event of positive probability $q_* > 0$. Applying the gauge $\sigma_{(i,v)} \mapsto s^i\sigma_{(i,v)}$ puts all internal longitudinal couplings in $(A-\eta, A+\eta)$ without changing transverse energies. We claim that for any fixed outer spins on columns $\pm k$, the middle column $0$ must equal $\pm\tau$. First, each half $\{-k+1,\dots,0\}$ and $\{0,\dots,k-1\}$ must contain at least one good column ($\pm\tau$): otherwise replacing all $k$ bad columns by $\tau$ gains at least $k\Delta$ transversely and satisfies all interior longitudinal bonds while losing at most $4w(A+\eta)$ at the two boundaries. Second, between the nearest good columns straddling $0$, matching signs force all intervening columns to match; opposite signs with a bad middle column lose at least $\Delta + 2w(A-\eta)$ from the sum of separate maxima, strictly worse than a single straight domain wall losing at most $2w(A+\eta)$.
+
+Tile $\Z$ by disjoint $(2k+1)$-column blocks and call the centers of successful blocks \emph{anchors}. By Borel--Cantelli there are almost surely infinitely many anchors in both directions, with geometric tail $(1-q_*)^{k'}$. Because the coupling law is atomless, almost surely all nontrivial finite $\pm 1$-linear combinations of distinct bonds are nonzero simultaneously; hence every inter-anchor segment has a unique preferred parity, positive half-gap, and unique parity optima, with distinct gaps across disjoint segments. In any infinite ground state, two non-preferred segments could be jointly repaired by reversing the intervening anchor signs, and a lone exception could be moved to any cheaper segment; a globally cheapest segment would be almost surely unique by atomlessness, and its left anchor index would induce a translation-invariant probability distribution on $\Z$, a contradiction. Hence every segment takes its preferred parity, proving uniqueness. Existence follows by diagonal compactness from increasing free boxes. Reading any bond inside its nearest bracketing anchors determines it locally with exponential radius tail $C e^{-cr}$ (taking the first successful grid shift removes grid dependence).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:resampling}]
+For free ends and sites $u, v$ separated by $d$ columns, consider the two-system overlap spin $\sigma_u(J)\sigma_u(J')$. Partition the open span between $u$ and $v$ into disjoint $4$-column blocks. In each block's middle two columns, require all transverse bonds in $[K, 3K/2]$ (as in Theorem~\ref{thm:transverse}), both outer horizontal cuts in $[-\epsilon, \epsilon]$, and all but one bond of the middle cut in $[-\epsilon/(10w), \epsilon/(10w)]$. On that remaining designated bond, choose the latent mixture indicator before revealing its sign, requiring the resampling coin to fire and the \emph{old} coupling to come from the symmetric mixture component $\mathrm{Unif}([-\epsilon, -\epsilon/2]\cup[\epsilon/2, \epsilon])$ afforded by the Lebesgue lower bound on $[-\delta,\delta]$. Each block succeeds independently with probability $c_0 p > 0$ (for $p > 0$; at $p = 0$, $J' = J$ gives overlap $1$). Conditioning on the first successful block and revealing everything except the fair sign of the old designated bond, the two old middle columns are rigid and the sign of the middle cut equals the hidden sign; flipping it reverses $\sigma_u(J)\sigma_v(J)$ while leaving $J'$ unchanged. Hence $|\E[\sigma_u(J)\sigma_u(J')\sigma_v(J)\sigma_v(J')]| \le C e^{-cpd}$, and summing over any column interval $I$ gives $\E[(N^{-1}\sum_{\mathrm{col}(u)\in I} \sigma_u(J)\sigma_u(J'))^2] \le C|I|/(n^2 p)$.
+
+Using positive-probability rigid-column tests (as in Theorem~\ref{thm:atomless}, since no full density is assumed here) on both $J$ and $J'$, with probability $1-o(1)$ every segment length is $O(\log n)$. By the minimum rule, \emph{any} choice of prescribed end assignments changes internal products relative to the free ground state in at most one complete segment and the two outer pieces per disorder, leaving at most $7$ intervals on which the prescribed overlap field equals $\pm \sigma_u(J)\sigma_u(J')$ up to $O(\log n)$ discarded columns. Approximating endpoints on a mesh $\lfloor jn/K\rfloor$ incurs overlap error $\le 2/K + 2/n$ per interval, and applying Cauchy--Schwarz across the at most $7$ intervals together with a union over the finitely many mesh intervals gives expected squared supremum $O(K^2/(np)) + O(1/K)$. Letting $n\to\infty$ (with $np\to\infty$) first and then $K\to\infty$ proves uniform chaos. Conversely, if $np$ stays bounded along a subsequence, $\Prob(J' = J) = (1-p)^{|E|}$ stays bounded away from $0$, giving overlap $1$ for any common deterministic end assignment.
+\end{proof}
+
+% ===========================================================================
+\section{Arbitrary Aspect Ratios: Survival, Short Walls, and Initial Slope}\label{sec:arbitrary}
+% ===========================================================================
+
+We return to the open Gaussian rectangle $[n]\times[w]$ with $L = n-1$ seams.
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite_survival}]
+Contract each clamped end column to a single spin (leaving the right sign free) and omit the constant end verticals. The finite-box edge-slice argument of Section~\ref{sec:marked_gap} applies to ordinary independent normals with three-score error $O_{n,w}(u^2)$, establishing existence of $d_{n,w}(m)$ and $d_{n,w}$. On $D \le u$, each of the at least $w$ changed edges lies within $u$ of its one-coordinate threshold; summing over all $Lw + (n-2)(w-1)$ variable bonds gives the rightmost upper bound in~\eqref{eq:finite_slopes}. To pass to the strip limit at fixed $w$, condition on the test outcomes of Section~\ref{sec:segments}: the derivative of the minimum rule is the sum of piece derivatives (simultaneous ties cost $O_{n,w}(u^2)$), each length-$l$ piece has derivative $\le C_w l$, and normalized starting counts of length-$l$ pieces tend to $\Prob(\ell=l)/\mu$ dominated by a geometric envelope, giving $d_{n,w}(m)/L \to \nu_w(m)$ and $d_{n,w}/L \to r_w$.
+
+\emph{Straight-wall lower bound $L A_w \le d_{n,w}(w)$.} Fix one of the $L$ seams, delete its $w$ horizontal bonds, omit the verticals on its two facing columns, and optimize each half separately with its outer end clamped $+1$, obtaining face spin patterns $s_i, t_i$ ($1 \le i \le w$). Restore each omitted vertical favoring its face pattern with magnitude $\ge a_0 = 1/2$ (conditional probability $\ge p_0^{2(w-1)}$). Form the signed seam couplings $J_i s_i t_i$ and their partial sums $\tilde{S}_j = \sum_{i\le j} J_i s_i t_i$. Requiring $|\tilde{S}_j| \le a_0$ for $j < w$ and $|\tilde{S}_w| \le u \le a_0$ has conditional probability at least $[2a_0\phi(2a_0)]^{w-1} 2u\phi(2a_0)$ by successive integration. For any competitor with relative face products $z_i$ and $b$ vertical breaks along the two facing columns, summation by parts gives $\sum_i J_i s_i t_i z_i = \tilde{S}_w z_w + \sum_{i<w} \tilde{S}_i(z_i - z_{i+1}) \le |\tilde{S}_w| + 2a_0 b$, while the restored verticals lose at least $2a_0 b$. Thus whenever the minimum half-gap $g$ of the two reduced halves exceeds $2u$ (taking $g = +\infty$ for any trivial one-column half, so $\Prob(g > 2u) \to 1$ as $u\downarrow 0$), the two parity winners differ precisely on the chosen seam with $D = |\tilde{S}_w|$. Since wall events at distinct seams are disjoint, dividing by $u$ and letting $u\downarrow 0$ yields $d_{n,w}(w) \ge L A_w$.
+
+\emph{Log-concave survival.} Gauge by the unconstrained winner with left sign $+1$ and right sign free; this sign flip preserves Gaussian density and maps every branch with the same multiplicity onto the convex cone of nonnegative cut sums (cuts excluding the left vertex). Imposing $D > u$ adds linear lower bounds $\ge u$ on all cuts containing the right vertex. Replacing each indicator $\ind_{h\ge 0}$ by $\exp(-k\max(0,-h))$ yields a jointly log-concave density in $(J, u)$. Integrating out one bond preserves log-concavity by the one-dimensional Pr\'ekopa--Leindler monotone transport $T$: matching normalized CDFs of two slices $f, g$ gives $T' = f(x)\int g / [g(T(x))\int f]$ and $y = (1-t)x + t T(x)$ has Jacobian $\ge (T')^t$, whence $\int h_* \ge (\int f)^{1-t}(\int g)^t$. Letting $k\to\infty$ and dividing by the cone probability proves that $\log\Prob(D > u)$ is concave on $u \ge 0$. Since it starts at $0$ with right derivative $-d_{n,w}$, we obtain $\Prob(D > u) \le e^{-d_{n,w}u}$. Integrating $u^{s-1}e^{-LA_w u}$ gives the moment convergence for $w \le c\log L$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short_walls}]
+Consider the relative spin field $\sigma^{++}\sigma^{+-}$ ($+1$ on the left column, $-1$ on the right) and its changed-bond set $W$. In the dual plaquette graph (with exterior top and bottom dual vertices), every interior plaquette has even degree in $W$ and both exterior vertices have odd degree, so $W$ contains a simple top-to-bottom dual path $P$. The path $P$ has even parity around every interior plaquette and therefore integrates to a spin field agreeing with $\sigma^{++}\sigma^{+-}$ on both clamped columns; the residual set $W \setminus P$ is the boundary of a vertex set containing neither clamped column. Flipping that set changes the energies of $\sigma^{++}$ and $\sigma^{+-}$ by opposite amounts (because all bond products in $W\setminus P$ have opposite signs in the two states), contradicting strict ground-state uniqueness unless $W = P$. Thus the wall is a single simple dual path, and there are at most $L C_1^w$ walls of length $\le 2w$.
+
+Call a row \emph{clean} if it has one horizontal change and no incident vertical change. If $M_D \le (1+\delta)w$, at most $3\delta w$ rows fail, leaving at least $w - 2 - 9\delta w$ interior centers of three consecutive clean rows whose crossings align on the same seam. Greedily spacing by $3$ yields at least $w/4$ disjoint clean triples for $\delta \le 1/100$ and large $w$ (finite small widths are absorbed into the prefactor $C$). At each selected center, pick the interior endpoint $v$ of the crossing (which exists since $n \ge 3$), its crossing neighbor $t$, its other horizontal neighbor $l$, and its two vertical neighbors $u_1, u_2$. Form a \emph{box} of the $4$ edges at $v$ plus the two $2$-edge paths from $l$ to $u_1, u_2$ (all $4$ path edges have unchanged products). Boxes are vertex-disjoint; call a box \emph{bounded} if all $8$ magnitudes are $\le K$ ($K \ge 1$).
+
+First, we bound the conditional probability given $D \le u$ of a short wall having fewer than $w/8$ bounded boxes. Introduce the threshold $\tilde{u} = \min(u, w/(LA_w))$ and apply the union bound first on $D \le \tilde{u}$ (discarding $D > \tilde{u}$ only when $u > \tilde{u}$, where $\Prob(D > \tilde{u}) \le e^{-w}$ by~\eqref{eq:finite_slopes}). For any fixed short path, fixed optimizer signs on it, and subset of $\ge w/8 - 1$ unbounded boxes avoiding the first crossing, integrating the first crossing bond on $D \le \tilde{u}$ costs $\le 2\phi(0)\tilde{u}$ while the disjoint boxes contribute $p_K^{w/8-1}$ ($p_K = 8\Prob(|J|>K)$). Summing gives $\le L \tilde{u} C_2^w p_K^{w/8-1} \le L \tilde{u} e^{-Bw}$ for any $B$ by choosing $K$ large. By~\eqref{eq:finite_slopes}, $\Prob(D \le u) \ge 1 - e^{-LA_w u}$, which is $\ge LA_w u/2$ if $LA_w u \le 1$ and $\ge 1 - e^{-1}$ otherwise. Choosing $B$ larger than the exponential decay rate of $A_w$ cancels both $L$ and $u$, yielding conditional probability $\le Ce^{-cw}$.
+
+Second, gauge by $\sigma^{++}$ (making it all-plus and $\sigma^{+-}$ equal to the relative field). On a bounded selected box with $J_{vt} = x$, $J_{vl} = y$, $J_{vu_i} = h_i$, define the shear map (of Jacobian determinant $-1$, hence absolute Jacobian $1$)
+\begin{equation}\label{eq:detour_map}
+ J'_{vt} = y + 8K, \qquad J'_{vl} = x - h_1 - h_2, \qquad J'_{vu_i} = h_i,
+\end{equation}
+and increase each of the $4$ path couplings by $3K$. Since $J'_{vt} \ge 7K$ exceeds the sum of all competing incident magnitudes ($\le 5K$), every new optimizer has $\sigma_v = \sigma_t$. Comparing any such candidate's new score to the old score with $\sigma_v$ replaced by $\sigma_l$, if $j$ of the $4$ path edges are broken, the score difference is $20K - \sum_i h_i + \sum_i h_i(t-l)(u_i-l) - 6Kj \le 20K - \sum_i h_i$, because each nonzero $h_i(t-l)(u_i-l) \le 4K$ requires a broken edge on its own path (and two independent broken-path penalties cover the two $4K$ terms). Both old winners have $v=l$ and $j=0$, so moving $v$ to match $t$ achieves the upper bound simultaneously, preserving optimality and the exact gap $D$, while shifting the wall crossing from $vt$ to $vl$ and adding two vertical changes.
+
+Applying~\eqref{eq:detour_map} simultaneously on any $k = \lfloor \delta w\rfloor$ of the $\ge w/8$ bounded boxes leaves $\sigma^{++}$ unchanged in physical spins (preserving the gauge), incurs Gaussian density ratio $\ge e^{-C_4 k}$ ($C_4 = 400K^2$), and produces an output with at most $\lfloor\delta w\rfloor + 2k$ changed verticals. Choosing the $k$ centers from their endpoints and $2^k$ directions toward $t$ recovers the inverse map with multiplicity at most $2^k \binom{2\lfloor\delta w\rfloor + 4k}{k}$. Thus on the bounded-box short-wall event $E$ for large $w$,
+\begin{equation}\label{eq:short_ratio}
+ \frac{\Prob(E)}{\Prob(D \le u)} \le e^{C_4 k} 2^k \frac{\binom{2\lfloor\delta w\rfloor + 4k}{k}}{\binom{\lfloor w/8\rfloor}{k}} \le \bigl(108\,e^{C_4}\,\delta\bigr)^k,
+\end{equation}
+which decays exponentially in $w$ once $108\,e^{C_4}\delta < 1/2$. Adding the unbounded-box error and absorbing finite small widths into $C$ proves~\eqref{eq:short_wall_bound}. Letting $u\downarrow 0$ and $n\to\infty$ gives~\eqref{eq:short_wall_cor}, since $\sqrt{2\pi}\,b_w/(\sqrt{w}\,r_w) = \E_{\nu_w/r_w}[\sqrt{m/w}]$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:intensity_floor}]
+In the contracted box, for any horizontal edge $e$, $b_e = \E[2\phi(z_e)B_e]$ equals $\lim_{u\downarrow 0} u^{-1}\Prob(D \le u, e\text{ changes})$ (triple error $O_{n,w}(u^2)$), and $b_e \le 2\phi(0) = \sqrt{2/\pi}$ gives the upper bound in~\eqref{eq:intensity_floor}. Negating all $w$ couplings of a single seam sequentially reverses the preferred right sign. At each negation step the bonds remain iid standard normal, and the preferred sign flips iff $B_e = 1$ and $|J_e| > |z_e|$. Since $2\Phi(-s) = 2\phi(s)\int_0^\infty e^{-sv - v^2/2}\,dv \le \sqrt{\pi/2}\cdot 2\phi(s)$ for $s \ge 0$, the expected number of flips (at least $1$) is at most $\sqrt{\pi/2}\sum_{e\text{ in seam}} b_e$. Summing over $L$ seams yields~\eqref{eq:intensity_floor}. Dividing by $L$ and passing to the strip limit via Theorem~\ref{thm:finite_survival} (dominated by the fixed-width geometric length envelope with one extra length factor for $m \le 2w\ell$, and using $w \le H_D \le M_D$) proves $\sum_m m\nu_w(m) \ge \sqrt{2/\pi}$, while $w d_{n,w} \le \lim_{u\downarrow 0} u^{-1}\E[H_D \ind_{D\le u}] \le \alpha L w$ yields $r_w \le \sqrt{2/\pi}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:init_slope} and Corollary~\ref{cor:terminal}]
+At fixed box size, set $H = T^{2/3}$. States farther than $2H$ below the ground state carry Gibbs mass $O(2^N e^{-2H/T}) = o(T)$, and three scores within $2H$ of the maximum have probability $O_{n,w}(H^2) = o(T)$. Retaining only the top two states with half-gap $U \le H$ and overlap $R$, the replicas pick opposite states with probability $\frac{1}{2}\sech^2(U/T)$, causing susceptibility loss $\frac{1}{2}\sech^2(U/T)(1-R^2)$. Integrating $\int_0^H \sech^2(u/T)\,du = T\tanh(H/T)$ against the edge-slice formula without parity filtering gives the first equality in~\eqref{eq:init_slope}.
+
+Conditioning on the tests of Section~\ref{sec:segments} (taking the orientation agreeing on the left side when computing the disagreeing fraction $f$), accepted columns remain fixed near the maximum and a runner-up modifies one piece. For a complete transmitting piece of length $l$ starting at even internal column $j$, the disagreeing site fraction $f$ differs from $1-j/n$ by at most $l/n$, so $(1-R^2)/2 = 2f(1-f)$ differs from $g(j/n) = 2(j/n)(1-j/n)$ by at most $2l/n$ (and from $0$ if non-transmitting). Summing the piece discrepancy $C w^2 q \E[\ell^2]$ together with the terminal and missing-segment contribution $O(w^2/q)$ gives $q\mu r_w \sum_{j\text{ even}} g(j/n) + O(w^2/q) = nr_w\int_0^1 2x(1-x)\,dx + O(w^2/q) = nr_w/3 + O(w^2/q)$ (for $w=1$, exact chain summation gives $s_{n,1} = \alpha(n^2-1)/(3n)$), proving~\eqref{eq:init_slope}.
+
+For Corollary~\ref{cor:terminal}, the same fixed-volume cutoff on the contracted box yields loss $\sech^2(U/T)$ on transmitting pairs (and $0$ otherwise), whose integral is $T d_{n,w} + o(T)$, giving derivative $\lambda$. In the scaling regime $nr_w T \to t$, both clamped end pieces avoid near ties with probability $1-o(1)$, so by the height truncation of Theorem~\ref{thm:crossover}(iii), $Y(T)$ converges in law to the full Poisson product $\prod_{(x,y)\in\Pi}\tanh^2(y/t)$ over $(0,1)$, whose expectation is $e^{-t}$.
+\end{proof}
+
+% ===========================================================================
+\section{Finite-Block Coalescence, Joint Thermal--Bond Chaos, and One-Step Laws}\label{sec:coalescence_mixed}
+% ===========================================================================
+
+\begin{proof}[Proof of Theorem~\ref{thm:block_criterion} and Corollary~\ref{cor:sampler}]
+By Theorem~\ref{thm:short_walls}'s simple-path argument applied at the threshold $J_{t_i} = z_{t_i}$, every transmitting zero-gap wall crosses the top row at a unique seam $t_i$, so summing the one-edge slice derivatives over $i \in [L]$ yields~\eqref{eq:top_slice} immediately.
+
+Represent each column spin configuration by its pattern modulo reversal (first entry $+1$) plus an orientation sign. Away from a seam with prescribed top product, orientations optimize every seam independently to $|\sum_r J_r a_r c_r|$. In a coalescing block of $2k+1$ columns not containing seam $t_i$, both class winners of~\eqref{eq:top_slice} attain the same middle pattern, so their exterior optima beyond that middle coincide, leaving zero changed products beyond it. Define the wall seam span as $S = 1 + \max\text{seam} - \min\text{seam} \ge 1$ (so $m \le 2wS$). On $S > s$ ($s \ge 0$), the wall extends at least $\lfloor s/2\rfloor$ seams to one side of $t_i$, requiring at least $\lfloor s/(4k)\rfloor$ consecutive disjoint coalescing blocks on that side to fail (blocks sharing a fixed endpoint have independent tests because endpoint verticals cancel), occurring with probability at most $(1-p_k)^{\lfloor s/(4k)\rfloor} \le e\exp(-s/(2b))$. Applying~\eqref{eq:top_slice} with weight $\le \alpha$ proves $\lambda\,\Prob_0(S > s) \le 2e\alpha e^{-s/(2b)}$.
+
+Using $m \le 2wS$ and summing the tail above $h = \lceil 32b\log(4wb)\rceil$ gives $\lambda\,\E_0[m\ind_{S>h}] \le 4e\alpha w(h+1+2b)e^{-h/(2b)} \le \alpha/2$ (writing $x = 4wb \ge 8$, $e x(32\log x + 3)x^{-16} < 1/2$). By Proposition~\ref{prop:intensity_floor}, $\lambda\,\E_0[m] \ge \alpha$; since the part $S \le h$ contributes at most $2wh\lambda$, we get $\lambda \ge \alpha/(4wh)$ and $\E_0[m] \le 2wh + \alpha/(2\lambda) \le 4wh$, proving~\eqref{eq:span_tail}.
+
+Extending $J$ to $\Z\times[w]$, each summand $X_i = 2\phi(z_{t_i})B_{t_i}$ stabilizes once bracketed by coalescing blocks on both sides, with stationary mean $r_w$ by Theorem~\ref{thm:finite_survival} and~\eqref{eq:top_slice}. The finite-box truncation error at distance $t$ from an end is at most $\alpha(1-p_k)^{\lfloor t/(2k)\rfloor}$; summing over $t \ge 0$ gives $|\E[\hat{\lambda}] - r_w| \le 2\alpha b/L$. For two seams at separation $a \ge 2$, truncating each box to distance $\lfloor(a-1)/2\rfloor$ toward the other produces independent variables changing by mean modulus $\le \alpha(1-p_k)^{\lfloor(a-1)/(4k)\rfloor}$, yielding $|\Cov(X_j, X_{j+a})| \le 4\alpha^2 (1-p_k)^{\lfloor(a-1)/(4k)\rfloor}$. Summing over $a \ge 1$ (plus diagonal $\le \alpha^2$) proves $\Var(\hat{\lambda}) \le 17\alpha^2 b/L$.
+
+For Corollary~\ref{cor:sampler}, bracketing a seam by the first coalescing block on each side stabilizes $z_{t_i}$, $B_{t_i}$, and $W_{t_i}$ identically to the infinite strip (common exterior terms cancel from $z_{t_i}$ and from the relative parity comparison). Applying~\eqref{eq:top_slice} to any translation-invariant bounded wall mark shows that accepting with probability $B_{t_i} e^{-z_{t_i}^2/2} = 2\phi(z_{t_i})B_{t_i}/\alpha$ succeeds with exact probability $r_w/\alpha$ and outputs exact law $\nu_w/r_w$. Drawing a fresh independent proposal window upon each rejection (never reusing the previous environment), each side reads a geometric number of blocks of mean $1/p_k$, so Wald's identity yields mean total steps read $\le (1+2b)\alpha/r_w$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:simultaneous}]
+Work at fixed $w$ with the renewal segments of Sections~\ref{sec:segments}--\ref{sec:proof_thm1} and rescale half-gaps as $u = LU$. Since $La \to c$, on the high-probability event of Section~\ref{sec:proof_thm1} all $|J_e|, |Z_e| \le \log n$ and all segment sizes satisfy $M \le n^{0.02}$, so every segment score changes under rotation by at most $2Ma\log n = O(n^{-0.98}\log n) = o(H)$ ($H = n^{-0.95}$). Consequently, excluding triples at half-gaps $\le 4H$ (still $o(1)$ by Section~\ref{sec:marked_gap}), every segment with $U > 2H$ at $J$ retains half-gap $> H$ at $J(a)$, and on every segment with $U \le 2H$ at $J$ only the same top two states can lie within $H$ of the maximum at both $J$ and $J(a)$, with remaining relative Gibbs mass $O(2^{M+1}e^{-2H/T}) = o(n^{-10})$. On any bounded height window $0 < u \le A$, the transmitting pairs with velocities $G_i \sim N(0,1)$ couple to the Poisson process on $(0,1)\times(0,\infty)\times\Z_{\ge w}\times\R$ of intensity $dx\,du\,\nu_w(m)\phi(G)\,dG$.
+
+Along an interval $(x_1, x_2) \subset (0,1)$, each transmitting pair contributes factor $\tanh(u/\tau)\tanh((u+D_m^*)/\tau)$ to $X_n^\times(T,a)$, factor $\tanh^2(u/\tau)$ to $X_n(T;J)$, and factor $\tanh^2((u+D_m^*)/\tau)$ to $X_n(T;J(a))$ (old preferred signs cancel). All prelimit deficits from $1$ are dominated by $Ce^{-c_1 u} + 2\ind_{C'\sqrt{m}|G| > u/2}$ (where $C'$ bounds $L\sin a$, valid also at $c = 0$), which is integrable against $\nu_w(m)\phi(G)\,dG$ by~\eqref{eq:rate_bounds}, justifying the limit $A\to\infty$. Averaging over $G \stackrel{d}{=} -G$, integrating deficits over $u > 0$ equals half the whole-line integral. For fixed $d \neq 0$,
+\[
+ 1 - \tanh(u/\tau)\tanh((u+d)/\tau) = \coth(d/\tau)\bigl[\tanh((u+d)/\tau) - \tanh(u/\tau)\bigr],
+\]
+whose integral over $[-R, R]$ tends to $2d\coth(d/\tau)$; halving gives $d\coth(d/\tau)$ (and $\tau$ at $d=0$). Campbell's formula yields interval expectation $e^{-(x_2-x_1)K_w(\tau,c)}$, and integrating over $0 < x_1 < x_2 < 1$ proves $\E[X_n^\times(T,a)] \to F(K_w(\tau,c))$. The small-$c$ and $\tau\downarrow 0$ expansions follow from $0 \le z\coth z - 1 \le \min(|z|, z^2)$ and~\eqref{eq:rate_bounds}.
+
+For the disorder covariance, both $X_n(T;J)$ and $X_n(T;J(a))$ have individual integrated deficits $\frac{1}{2}\sum_m\nu_w(m)\int_\R \sech^2(u/\tau)\,du = r_w\tau = t$ per unit length, while their overlap interaction on $I\cap J'$ is
+\[
+ \frac{1}{2}\sum_m \nu_w(m)\,\E\!\left[\int_\R \sech^2(u/\tau)\sech^2((u+D_m^*)/\tau)\,du\right]
+ = \tau\sum_m \nu_w(m)\,\E\bigl[H_2(D_m^*/\tau)\bigr] = \kappa,
+\]
+where substituting $s = \tanh u$ evaluates $H_2(z) = 2(z\coth z - 1)/\sinh^2 z$ ($H_2(0)=2/3$). Hence two intervals $I, J'$ have covariance $e^{-t(|I|+|J'|)}(e^{\kappa|I\cap J'|}-1)$. For overlapping intervals there are four endpoint orderings; parameterizing $|I\cap J'| = y$ and the sum of the two non-overlapping pieces by $r \in (0, 1-y)$, the leftmost endpoint ranges over $1-y-r$ and splitting $r$ contributes factor $r$. Multiplying by $4$ orderings and the normalization factor $2\times 2 = 4$ gives~\eqref{eq:Ctk_def}.
+
+To see that $\Var(\calX_t) = C(t, 2t/3)$ attains a unique global maximum on $(0,\infty)$, push the triangle density $(1-y-r)r\,dr\,dy$ ($y, r > 0, y+r < 1$) forward under $x = r + a y$ for $a = 4/3$ and $a = 2$. The difference $g(x)$ of the two pushforward densities equals $x^2(12 - 13x)/96$ on $[0,1]$ and $(4/3 - x)_+^3/[6(4/3)^2(1/3)^2] - (2-x)^3/24$ on $[1,2]$, which is strictly negative on $(1, 2)$ (the ratio of its two terms starts below $1$ at $x=1$ and decreases). Thus $C(t, 2t/3) = 16\int_0^2 g(x)e^{-tx}\,dx$. Since $x(x - 12/13)g(x) < 0$ for all $x \in (0, 2)\setminus\{12/13\}$, differentiating $e^{12t/13}\frac{d}{dt}C(t, 2t/3) = -16\int_0^2 x g(x) e^{-t(x-12/13)}\,dx$ yields a strictly negative derivative; as $C(t, 2t/3)$ vanishes at $0$ and $\infty$ and is strictly positive on $(0,\infty)$, it has a unique critical point $t_* \in (0,\infty)$, which is its unique global maximum.
+
+Finally, as $c\to\infty$, $H_2(D_m^*/\tau) \to 0$ a.s.\ so $\kappa \to 0$; using $1 - q^j \le j(1-q)$ on $q \in [0,1]$ bounds the integrated mixed term for powers $k_1, k_2$ by $k_1 k_2 \kappa$, showing all mixed moments $\E[\calX_t^{k_1}(\calX_t^{(c)})^{k_2}]$ factorize as $c\to\infty$. For any sequence $na \to \infty$, applying the positive self-adjoint semigroup $T_{\sqrt{\cos a}}$ of Section~\ref{sec:proof_thm1} to centered powers of $X_n(T;J)$ bounds every cross covariance by the geometric mean of monotone nonincreasing diagonal covariances, which are bounded above eventually by their fixed-$c$ values; sending $n\to\infty$ then $c\to\infty$ factorizes all mixed moments, establishing joint convergence to independent copies of $\calX_{t_*}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:one_step}]
+\emph{Part (i) (Perimeter single-change rigidity).} In the dual plaquette graph of the $m$-step rectangle with one leaf per changed perimeter bond, every interior plaquette has even degree. Since the two right pins differ at a single vertical product, there is exactly one leaf on the right face; its connected component must contain another leaf on the remaining three sides of the perimeter. Taking a simple path between them integrates to a spin field agreeing with the relative spins on the perimeter; the residual changed set bounds a vertex subset disjoint from the perimeter, so flipping it changes the energies of the two unique ground states by opposite amounts, forcing the residual set to be empty. Thus changing one right vertical product changes at most one left vertical product (Hamming nonexpansiveness), and a single changed left vertical flips the product of the top and bottom left spins (connectivity of the pin cube then makes variation over all pins equivalent to outer-spin variation).
+
+\emph{Part (ii) (Redirecting the change and exponential radius).} Fix two neighboring right pins $y, y'$; in the half-variance ($s=1/2$) left-end experiment on $m$ steps, denote the probability of distinct left patterns by $\tilde{a}_m$. For any $N > m$, consider in the standard Gaussian $N$-step rectangle the event $\tilde{E}_{N,m}$ that the top horizontal bond immediately left of the last $m+1$ columns changes product between $y$ and $y'$. By Part~(i), the events $\tilde{E}_{N,m}$ ($1 \le m < N$) are pairwise disjoint.
+
+We show $\Prob(\tilde{E}_{N,m}) \ge e^{-11w} \tilde{a}_m$. On the event defining $\tilde{a}_m$ in the isolated right $m$-step piece (left verticals $v$ of variance $1/2$), let $s$ be the first left-face spin vector ($s_1 = +1$); by Part~(i) the second left face is $s$ reversed below a single break $j$, with vertical products $\tilde{b}_h = s_h s_{h+1}$. Independently optimize the left $(N-m)$-column piece with its facing verticals omitted, obtaining face pattern $p$ ($p_1 = +1$), and require its restored facing verticals to favor $p$ with magnitudes $\ge 1$ (probability $\ge \Phi(-1)^{w-1}$). On the joining seam, require the upper ($i\le j$) and lower ($i>j$) partial sums of $J_i p_i s_i$ to stay in $[-1/2, 1/2]$ and end in $A \in [1/8, 1/4]$ and $B \in [3/8, 1/2]$ (probability $\ge [\phi(1)/8]^w$). Translate the facing verticals of the right piece by
+\begin{equation}\label{eq:redirect_shift}
+ v'_h = v_h + \tilde{b}_h \quad (h \neq j), \qquad v'_j = v_j - A \tilde{b}_j.
+\end{equation}
+Taking the last lower-row relative sign as reference and telescoping partial sums across any candidate with right break sign $z \in \{\pm 1\}$ at $j$, $r$ other right-face deviations from $\tilde{b}$, and $l$ left-face deviations from $p$, each non-$j$ deviation is charged at most $2(1/2+1/4) = 3/2$, bounding the absolute seam score by $B + zA + \frac{3}{2}(r+l)$. Meanwhile the vertical shift adds $(w-2) - 2r - Az$ and the left piece loses at least $2l$, giving combined excess at most $(w-2) + B - \frac{1}{2}(r+l)$. Both original right winners attain $r=l=0$ with opposite signs of the signed totals $A+B$ and $A-B$ (at $z=\pm 1$, since $A \in [1/8, 1/4]$ and $B \in [3/8, 1/2]$), forcing the top joining horizontal to change product. Because the shift $v' - v$ obeys $\|v' - v\|^2 \le w-1$, the standard-to-half-variance Gaussian density ratio is $2^{-d/2}\exp(\|2v - v'\|^2/2 - \|v' - v\|^2) \ge 2^{-d/2}e^{-d}$ ($d = w-1$). Dividing by multiplicity $d 2^d$ and multiplying the constants ($\Phi(-1) > e^{-3}$, $\phi(1)/8 > e^{-4}$) yields $\Prob(\tilde{E}_{N,m}) \ge e^{-11w} \tilde{a}_m$. Summing over $m < N$ gives $\sum_{m\ge 1} \tilde{a}_m \le e^{11w}$, and a spanning tree of $2^d - 1$ edges on the pin cube gives $\sum_{m\ge 1}(1 - q_m^*) \le e^{12w}$.
+
+Consequently some $m \le e^{13w}$ has $q_m^* \ge 1/2$. Splitting the middle verticals of a $2m$-step block into two independent half-variance copies and using spin-flip transitivity on the $P = 2^d$ patterns gives $p_m \ge (q_m^*)^2 / P \ge 1/(4P)$. Placing $N_* = \lceil 4P(4w+1)\rceil \le e^{4w}$ disjoint $2m$-step tests in each open half of a block of radius $k = 2m N_* + 2 \le e^{18w}$ yields a common coalescing middle on both sides except with probability $\le 2(1 - 1/(4P))^{N_*} \le e^{-4w}$; matching centers on the two sides fix the intervening optimum uniquely by almost-sure ground-state uniqueness, giving $1 - p_k(w) \le e^{-4w}$.
+
+\emph{Part (iii) (Radius-one costs).} At $m=1$, reversing a suffix below break $j$ changes each absolute seam score $|\sum_i J_{di} x_i y_i|$ by at most $2c_{dj}$ (attained by matching the exterior pin to the reversed pattern). For necessity, first choose both pins to match the vertical maximizer (forcing it), then match its suffix flip at break $j$ (forcing $|v_j| > c_{1j} + c_{2j}$). Conversely, $|v_j| > c_{1j} + c_{2j}$ for all $j$ implies that removing any break strictly raises the score, proving sufficiency. For each seam, if row $r$ is its weighted median, $\sum_j c_{dj} = \sum_i |i-r| a_{di}$; conditional on $V = \sum_j |v_j|$, requiring $\sum_i |i-r| a_{di} \le V$ and integrating over the simplex gives at most $\sum_r \alpha^d V^d / [d!(r-1)!(w-r)!] = (2\alpha V)^d / (d!)^2$ per seam. Squaring for two seams and using $V^{2d} \le (2d)! e^V$ with $\E[e^V] \le (2e^{1/2})^d$ yields $\log p_1(w) \le -2w\log w + O(w)$, while requiring $|v_j| > 2$ and $a_{di} < 1/w$ gives the matching lower bound.
+
+For $1-\rho_1(w)$, restrict to $\osc(A-B) > 0$, normalize $u = (A-B)/\osc(A-B)$ to lie in $[0,1]$, and integrate the oscillation of directional derivatives of $T_m(B + t u)$ along $t\in[0,1]$; decomposing $u$ by its level sets $\{u \ge s\}$ shows $\rho_m \le \sup_{A,c}\Prob(c(S_A)=\{0,1\})$ over binary labels $c$ on the attained input set $S_A$, while infinitesimal binary perturbation $B = A + \varepsilon c$ and bounded convergence at a.s.\ unique winners give equality. Fix an input $A$ and one seam with cut masses $c_j$. Using vertical products $b_j(x) = x_j x_{j+1}$, take the preliminary maximizer $x_*$ of $A(x) + \sum_j v_j b_j(x)$ and apply the piecewise translation $v'_j = v_j + c_j b_j(x_*)$. For any $x \neq x_*$, passing from $x$ to $x_*$ by successive suffix flips changes the absolute seam score by at most $2\sum_{j:\,b_j(x)\neq b_j(x_*)} c_j$, which is exactly paid by the added vertical advantage of $v' - v$ while preserving the strict preliminary advantage of $x_*$. Hence $x_*$ is uniquely recovered both as the preliminary maximizer at $v'$ and as the sole attained output pattern for every right pin, proving that the piecewise translations have disjoint images. The Gaussian density ratio $\exp(-\sum_j c_j b_j(x_*)v_j - \frac{1}{2}\sum_j c_j^2)$ is at least $\exp(-\sum_j c_j |v_j| - \frac{1}{2}\sum_j c_j^2)$, whose expectation over $v$ equals $\prod_{j=1}^{w-1} 2\Phi(-c_j)$; summing over disjoint images yields $1-\rho_1(w) \ge \E[\prod_{j=1}^{w-1} 2\Phi(-c_j)]$ uniformly in $A$. Conversely, at $A=0$ with the outer-spin parity label $c$, any good break ($|v_j| > c_j$) can be removed to strictly raise the score, and if any bad break ($|v_j| < c_j$) exists, choosing the cheapest bad break and matching the output pin to its suffix flip strictly beats $x_*$ and every multi-break competitor by vertical cost and maximal seam score, so matching both the original pin and this flipped pin realizes both labels. This proves $1-\rho_1(w) = \E[\prod_j 2\Phi(-c_j)] = \Prob(\forall j:\, |v_j| > c_j)$. The single-seam simplex upper bound together with the lower event $\{a_i < 1/w,\ |v_j| > 1\}$ yields $\log(1-\rho_1(w)) = -w\log w + O(w)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:one_step_law}]
+Gauge the free verticals positive and absorb seam signs into the pins. Choosing the pin matching the positive vertical optimum makes all fixed products positive. With the far-group pins reversed, the best group-constant loss in half-score units is $\min(O, I+t)$ because the opposite mass exceeds $t$, whereas an internal flip at $i$ costs $|v_i|$. Thus on $S_j$, where only the two group-constant patterns compete (scores $t + |A+B|$ and $-t + |A-B|$ for signed group sums $A, B$), we must have $M_1, M_2 > t$ and $|v_i| > \min(O, I+t)$ at every internal break $i$. Conversely, holding the opposite group fixed yields a linear signed seam score with free overall orientation and boundary field $t$ at $j$; under~\eqref{eq:Sj_crit}, removing any internal break by flipping the side of smaller cost strictly raises the score, proving equivalence, and comparing the two group-constant scores shows that a pin-cube edge in direction $j$ detects the break iff $|A|, |B| > t$.
+
+For an $l$-row group with median $r$, the proper cumulative masses from both ends form two sorted lists of lengths $r-1$ and $l-r$ with unit Jacobian from the non-median $a_i$. Writing $Q(x) = \Prob(|N(0,s)| > x)$ and $Z = \int_0^\infty Q(x)\,dx = \sqrt{2s/\pi}$, integrating out the verticals produces the majorant total weight $L_l = \sum_{r=1}^l (\alpha Z)^{l-1}/[(r-1)!(l-r)!] = (2\alpha Z)^{l-1}/(l-1)!$, corresponding to independent proposals that split $l-1$ iid draws from $Q/Z$ by fair coins into two sorted lists (maxima $X, Y$, increments $\Delta$) plus an independent folded standard normal $a$ at the median, weighted by $U = \ind_{a > |X-Y|}\exp(-\frac{1}{2}\sum\Delta^2) \in [0,1]$, so $P_l = L_l \E[U]$. For one list of size $N$, transforming a standard exponential to density $Q/Z$ by its monotone quantile map $g$ gives $g'(v) = \Prob_{Q/Z}(W > g(v)) / [Q(g(v))/Z]$, which is bounded and tends to $0$ as $v\to\infty$ by Gaussian tails. For any cutoff $R > 0$, the number of unit exponentials above $R$ is $\mathrm{Bin}(N, e^{-R})$, so except on an exponentially small event every spacing with left endpoint below $R$ has rate $\ge N e^{-R}/2$ and contributes $o(1)$ to $\E[\sum\Delta^2]$ (with Cauchy--Schwarz on the exception, as the sum of squared exponential spacings has bounded second moment via rates $1,\dots,N$). Above $R$, the contribution is at most $\sup_{v\ge R} g'(v)^2 \sum_{k\ge 1} k^{-2}$; letting $R\to\infty$ gives $\E[\sum\Delta^2] \to 0$. Moreover, both nonempty large lists have exponential maxima $\log l + O_{\Prob}(1)$, so $|X - Y| \to 0$ in probability. Hence $\E[U] \to 1$ and $\inf_{l\ge 1}\E[U] > 0$ (including empty-list conventions), proving $P_l \sim L_l$.
+
+Work now under the independent product proposals for both groups (keeping $U_1 U_2 \le 1$ inside expectations) and an independent folded normal $t = |v_j|$ of density $f_s$. Multiplying by $\ind_{M_1, M_2 > t} V(t)$, where $V(t) = \prod_{O>I} Q(I + \min(t, O-I))/Q(I)$, yields the exact probability of $S_j$. On each group's median event, every near entry obeys $O - I \ge a - |X-Y|$, so at $t = u/w$ ($u > 0$ fixed) the proposal probability of $0 < a - |X-Y| \le u/w$ or of $M_1 \le u/w$ or $M_2 \le u/w$ (each total dominates its median) is $O(u/w)$, removing all clipping in probability. Writing $h(x) = -Q'(x)/Q(x)$ (which is increasing with $0 \le h'(x) \le 1/s$ by nonnegative truncated-normal variance and satisfies $\E_{Q/Z}[h] = 1/Z$), the $w-2$ iid draws have fair near labels, so integrating $h$ over the increment $u/w$ gives $\log V(u/w) \to -u/(2Z)$ in probability. For uniform domination in $j$, consider the larger group (size $\ge w/2$): except on an event of list-only probability $\le C e^{-cw}$, it has at least $c w$ near draws $\le 1$ and list maximum $> 3$, giving $O - I > 1$ at those entries and therefore $V(t) \le \exp(-c' w\min(t, 1))$ via $h(0) > 0$. Setting $t = u/w$ and integrating against $f_s(u/w)$ (the bad list event and $u > w$ each cost $O(w e^{-cw})$ in the scaled integral) yields $L^1$ convergence of the rescaled densities uniformly in $j$ as $w\to\infty$, proving both $\Prob(S_j) \sim (2Z f_s(0)/w) P_j P_{w-j} = \frac{4}{\pi w} P_j P_{w-j}$ (since $2Z f_s(0) = 4/\pi$) and $\mathcal{L}(wt \mid S_j) \xrightarrow{\TV} \mathrm{Exp}(1/(2Z))$ (rate $1/(2Z)$).
+
+For the detection probability before conditioning on $S_j$, fix the pin signs and all proposals except the relevant group's median $a$: the event $|A| \le t$ restricts $a$ to an interval of length at most $2t$ (probability $\le C t$). Dropping $U_1 U_2 \le 1$ while retaining the list-only domination $V(t) \le \exp(-c' w\min(t, 1))$ integrates $t f_s(t) V(t)$ to $O(w^{-2})$ (plus $O(e^{-cw})$ from the bad list event); dividing by $\Prob(S_j)/(L_j L_{w-j}) = \Theta(1/w)$ yields $\E[1 - D_j \mid S_j] = O(1/w)$ uniformly in $j$. Finally, summing $L_j L_{w-j} = \binom{w-2}{j-1} (2\alpha Z)^{w-2}/(w-2)!$ over $j = 1, \dots, w-1$ gives $(4\alpha Z)^{w-2}/(w-2)!$, and boundedness of $P_l/L_l$ with binomial concentration discards both small-group tails, proving the total-variation limit $1 + \mathrm{Bin}(w-2, 1/2)$.
+\end{proof}
+
+% ===========================================================================
+\section{Numerical Checks and Software Backward-Sampler Protocol}\label{sec:numerics}
+% ===========================================================================
+
+All quantitative constants, universal scaling curves, exact small-box boundary checks, importance-sampling estimates, and software validation of a rounded conditional-table backward sampler are reproduced by the self-contained script \texttt{code/\allowbreak verify\_\allowbreak and\_\allowbreak plot.py} (deterministic seed \texttt{2026122606}), storing its summary and runtime environment in \texttt{data/\allowbreak verification\_\allowbreak summary.json}. The script performs finite-case exact checks and Monte Carlo estimates; it does not establish asymptotic limits, infinite-volume uniqueness, or hardware performance.
+
+\subsection{Ball arithmetic, exact finite-strip checks, and rate estimates}
+
+Using $55$-digit real and complex ball arithmetic (\texttt{python-flint}) with explicit analytic truncation tails, we evaluate and check:
+\begin{itemize}[leftmargin=1.5em]
+ \item Exact one-dimensional rates $r_1 = \sqrt{2/\pi} \approx 0.7978845608$ and $b_1 = 1/\pi \approx 0.3183098862$, and the explicit exponential rate base $\phi(1)\Phi(-1/2)^2 \approx 0.02303450 > e^{-4} \approx 0.01831564$ in~\eqref{eq:Aw_def}.
+ \item The overlap kernel $H_2(z) = 2(z\coth z - 1)/\sinh^2 z$, checked against ball quadrature of $\frac{1}{2}\int_{-25}^{25}\sech^2(u)\sech^2(u+z)\,du$ plus the analytic tail bound $4 e^{2|z|-100}$ at $z \in \{0, 0.5, 1.5, 3.0\}$ (maximum total error $< 2.4\times 10^{-35}$), and the $1/2$-stable Laplace transform~\eqref{eq:stable_law} on $[10^{-5}, 25]$ plus analytic lower/upper tail bounds at three $(d, s)$ pairs (maximum total error $< 3.8\times 10^{-32}$).
+ \item The exact Poisson disorder variance $\Var(\calX_t) = C(t, 2t/3)$ in~\eqref{eq:Ctk_def} (verified against the one-dimensional pushforward $16\int_0^2 g(x)e^{-tx}\,dx$ to $< 10^{-30}$) compared with double-precision $64$-point Gauss--Legendre quadrature at $t \in \{1, 2, 4, 6\}$ (maximum error $1.04\times 10^{-16}$). Enclosing the derivative sign in $55$-digit ball arithmetic yields $V'(1.251558121) > 0 > V'(1.251558122)$, locating the unique global maximum at $t_* \approx 1.2516$ with $\Var(\calX_{t_*}) \approx 0.03869441$.
+ \item Exact $w=2$ radius-one values $1 - \rho_1(2) = 2/3$ (exact analytically by substituting $u = 2\Phi(-x)$ into $\E[2\Phi(-\min(|J_1|, |J_2|))]$) and $p_1(2) \approx 0.4118449777$ (by $64$-point double quadrature on $[0, 8]^2$).
+\end{itemize}
+
+For finite Gaussian strips, we implement batch-vectorized $O(w 2^w)$ bitwise max-plus dynamic programming (for ground states, end-twists $D$, wall sizes $M_D$, and Eq.~\eqref{eq:top_slice} top-slice evaluations) and exact log-space finite-temperature transfer matrices (for $X_n(T)$, $Y(T)$, and cross-replica $X_n^\times(T,a)$). Cross-checking our transfer-matrix susceptibility $X_n(T)$ against brute-force $2^{nw}$-state enumeration across $15$ instances ($4\times 2$, $3\times 3$, and $5\times 2$ strips at $T = 0.7$) yields maximum absolute discrepancy $6.66\times 10^{-16}$. Table~\ref{tab:rates} summarizes finite-size stationary strip rate estimates measured from selected interior seams of $n=64$ strips via~\eqref{eq:top_slice}; reported uncertainties are sampling standard errors (distinct from finite-size and calibration errors, and subset ratios do not inherit exact finite-volume unbiasedness).
+
+\begin{table}[htbp]
+\centering
+\caption{Finite-size Gaussian strip rate estimates $r_w$, $b_w$, zero-gap mean wall size $\E_0[m]$, short-wall excess ratio $\sqrt{2\pi}\,b_w/(\sqrt{w}\,r_w)$, and straight-wall fraction $\nu_w(w)/r_w$ from selected interior seams of $n=64$ strips via~\eqref{eq:top_slice} ($\pm 1\text{ SE}$, sampling uncertainty only; exact at $w=1$).}
+\label{tab:rates}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$w$ & $r_w$ & $b_w$ & $\E_0[m]$ & $\sqrt{2\pi}\,b_w/(\sqrt{w}\,r_w)$ & $\nu_w(w)/r_w$ \\
+\midrule
+$1$ & $0.79788 \pm 0.00000$ & $0.31831 \pm 0.00000$ & $1.000$ & $1.0000 \pm 0.0000$ & $1.0000$ \\
+$2$ & $0.48821 \pm 0.00277$ & $0.31572 \pm 0.00190$ & $2.693$ & $1.1462 \pm 0.0017$ & $0.5212$ \\
+$3$ & $0.36772 \pm 0.00495$ & $0.31267 \pm 0.00445$ & $4.672$ & $1.2305 \pm 0.0033$ & $0.2437$ \\
+$4$ & $0.30442 \pm 0.00646$ & $0.31327 \pm 0.00714$ & $6.844$ & $1.2897 \pm 0.0049$ & $0.1124$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig1_twist_and_rates.pdf}
+ \caption{(a) Empirical CDF of scaled end-twist $z = L r_w D$ for $w=1,2,3$ compared with $\mathrm{Exp}(1)$ (Theorem~\ref{thm:crossover}(i); exact two-sided KS discrepancies $0.0139, 0.0305, 0.0243$, using $n=64$ rate estimates). (b) Finite-size interior-seam estimates of $r_w$, $b_w$, and $\sqrt{2\pi}\,b_w/(\sqrt{w}\,r_w)$ (equal to $1$ at $w=1$, exceeding $1$ for $w\ge 2$) across widths $w=1,\dots,4$ ($\pm 1.96\text{ SE}$ sampling intervals), compared with Proposition~\ref{prop:intensity_floor} ($r_w \le \sqrt{2/\pi}$) and Theorem~\ref{thm:short_walls}.}
+ \label{fig:twist_rates}
+\end{figure}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig2_chaos_and_spectral.pdf}
+ \caption{(a) Monte Carlo estimates of mean-square site overlap $\E[R_a^2]$ under Ornstein--Uhlenbeck rotation ($h = L \hat{b}_w a$) compared with $F(2h)$ (Theorem~\ref{thm:crossover}(ii), $\pm 1.96\text{ SE}$). (b) Two-point spin correlation at separation $d=1/2$ ($s = -(n \hat{b}_w)^2\log(\cos a)$) compared with the $1/2$-stable Hermite Laplace transform $\exp(-2d\sqrt{2s})$ (Corollary~\ref{cor:spectral}, $\pm 1.96\text{ SE}$; no explicit Hermite coefficients are computed).}
+ \label{fig:chaos_spectral}
+\end{figure}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig3_thermal_and_covariance.pdf}
+ \caption{(a) Transfer-matrix disorder-sample averages of $\E[X_n(T)]$ ($w=1,2,3$) and $\E[Y(T)]$ ($w=2$ only) compared with $F(t)$, $e^{-t}$, and initial slope $1 - t/3$ (Theorems~\ref{thm:crossover}(iii) and~\ref{thm:init_slope}, Corollary~\ref{cor:terminal}; $\pm 1.96\text{ SE}$). Noticeable finite-length offsets appear at $w=3, n=64$ (e.g.\ $0.5221\pm 0.0061$ vs.\ $0.5677$ at $t=2$, and $\approx 0.12$ vs.\ $0.19$ at $t=9$). (b) Cross-replica overlap $\E[X_n^\times(T,a)]$ (left axis) and disorder covariance $\Cov(X_n(T;J), X_n(T;J(a)))$ (right axis) at $w=2, n=96, LT=3$ compared with $F(K_2(\tau,c))$ and $C(t,\kappa)$ (Theorem~\ref{thm:simultaneous}; $\pm 1.96\text{ SE}$); all six cross-replica points sit $\approx 0.015$--$0.030$ below the asymptotic curve due to finite length and fitted rates.}
+ \label{fig:thermal_cov}
+\end{figure}
+
+\subsection{Transverse sensitivity, short-wall exclusion, perimeter rigidity, and one-step laws}
+
+Figures~\ref{fig:twist_rates}--\ref{fig:coalescence_onestep} report finite-size numerical checks of the structural theorems (all plotted error bars indicate $\pm 1.96\text{ SE}$ sampling uncertainty only, whereas prose reports $\pm 1\text{ SE}$):
+\begin{itemize}[leftmargin=1.5em]
+ \item \emph{Transverse bulk sensitivity (Theorem~\ref{thm:transverse}):} Central-column sensitivity $n\,\Prob(\sigma_e^{++}\neq\sigma_e^{+-})$ for the vertical edge between rows $1$ and $2$ at $w=2$ ($0.712\pm 0.074$, $0.672\pm 0.103$, $0.544\pm 0.132$ at $n=24,48,96$) and $w=3$ ($0.780\pm 0.095$, $0.696\pm 0.128$, $1.040\pm 0.203$ at $n=24,48,80$) is compared with the independent $n=64$ interior top-slice bulk estimates $c_\tau \approx 0.693$ ($w=2$) and $c_\tau \approx 0.809$ ($w=3$, Figure~\ref{fig:trans_short}(a)).
+ \item \emph{Short-wall exclusion (Theorem~\ref{thm:short_walls}):} On $10\times w$ rectangles ($w=1,\dots,6$, where $\lfloor 1.15w\rfloor = w$ at every plotted width, so both $n=10$ curves measure straight walls), unconditional $\Prob(M_D = w)$ ($1.000 \to 0.548 \to 0.281 \to 0.143 \to 0.078 \to 0.022$) and the small-twist conditional fraction $\Prob(M_D = w \mid D \le q_{25})$ (where $q_{25}$ is the empirical first quartile of $D$: $1.000 \to 0.573 \to 0.304 \to 0.147 \to 0.100 \to 0.031$) decrease sharply across $w=1,\dots,6$, consistent with the $n=64$ zero-gap straight-wall fraction $\nu_w(w)/r_w$ for $w\le 4$ (Figure~\ref{fig:trans_short}(b)).
+ \item \emph{Perimeter rigidity and radius-one criteria (Theorem~\ref{thm:one_step}):} Across $7{,}240$ single-product right-pin flips on $4\times w$ strips ($w=3,4,5$), \emph{zero} violations of the exact single-perimeter-change identity and Hamming nonexpansiveness occur. Direct full-pin optimization matches $|v_j| > c_{1j} + c_{2j}$ in $360/360$ tests. Exponentially tilted median importance sampling estimates normalized costs $-\log p_1(w)/(w\log w)$ ($1.4089 \pm 0.0053$ at $w=32$, asymptotic limit $2$) and $-\log(1-\rho_1(w))/(w\log w)$ ($0.6209 \pm 0.0090$ at $w=32$, asymptotic limit $1$, Figure~\ref{fig:coalescence_onestep}(a)).
+ \item \emph{Exact one-step law (Proposition~\ref{prop:one_step_law}):} Direct all-pin enumeration matches~\eqref{eq:Sj_crit} in $600/600$ tests ($w=2,\dots,5$, including rescaled seams). Ordered-list importance sampling for centered breaks ($s=1/2$, $j=w/2$) through $w=256$ gives $\Prob(S_j)/[4P_j P_{w-j}/(\pi w)] = 1.0134 \pm 0.0053$ (limit $1$), $\Prob(wt \le 2Z \mid S_j) = 0.6327 \pm 0.0056$ (limit $1 - e^{-1} \approx 0.6321$), and $\E[D_j \mid S_j] = 0.99419 \pm 0.00086$ (limit $1$, Figure~\ref{fig:coalescence_onestep}(b)).
+\end{itemize}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig4_transverse_and_shortwall.pdf}
+ \caption{(a) Rescaled central-column vertical-edge sensitivity $n\,\Prob(\sigma_e^{++}\neq\sigma_e^{+-})$ (rows $1$--$2$, $\pm 1.96\text{ SE}$) vs.\ strip length $n$ for $w=2,3$, compared with the $n=64$ zero-gap bulk estimate $c_\tau$ (Theorem~\ref{thm:transverse}). (b) Straight-wall probabilities across $w=1,\dots,6$ ($n=10$, unconditional and conditioned on $D \le q_{25}$) alongside $n=64$ zero-gap straight fractions $\nu_w(w)/r_w$ for $w \le 4$ (Theorem~\ref{thm:short_walls}).}
+ \label{fig:trans_short}
+\end{figure}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig5_coalescence_and_onestep.pdf}
+ \caption{(a) Importance-sampling estimates of normalized negative log probabilities $-\log p_1(w)/(w\log w)$ and $-\log(1-\rho_1(w))/(w\log w)$ ($\pm 1.96\text{ SE}$) across $w=2,\dots,32$ (Theorem~\ref{thm:one_step}(iii)). (b) Ordered-list importance-sampling estimates for the centered-break one-step law $S_j$ ($s=1/2, j=w/2$, $\pm 1.96\text{ SE}$) across $w=8,\dots,256$ (Proposition~\ref{prop:one_step_law}).}
+ \label{fig:coalescence_onestep}
+\end{figure}
+
+\subsection{Software validation of a 31-bit-uniform conditional-table sampler}
+
+Large-scale FPGA probabilistic computers with $10^6$ p-bits have been demonstrated for stochastic Ising sampling~\cite{aadit_pbit_2026}. To specify a zero-thermalization-bias benchmark of Theorem~\ref{thm:crossover}(iii) and the disorder variance curve $\Var(\calX_t) = C(t, 2t/3)$ (Figure~\ref{fig:fpga_var}(a)), we define and validate in software (no FPGA hardware run is performed here) a backward conditional-table sampler:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+ \item For $w=3$ ($2^w = 8$ column states) and strip length $n \in \{128, 256\}$ at scaled temperature $t = 1.5$ ($T = t/((n-1)\hat{r}_3)$), compile on the host the exact final-column CDF and backward transition CDFs $P(s_c \mid s_{c+1})$ to $7$ unsigned $32$-bit integer (\texttt{uint32}) cumulative thresholds in $[0, 2^{31}]$ per state (rounding exact cumulative probabilities to multiples of $2^{-31}$, so the endpoint $2^{31}$ is represented without overflow). Including padding for the final column, the threshold table occupies $n \cdot 8 \cdot 7 \cdot 4 = 28{,}672\text{ B}$ at $n=128$ and $57{,}344\text{ B}$ at $n=256$, fitting inside a single $128\text{ KiB}$ block-RAM bank.
+ \item Stream two independent replicas backward simultaneously: at each column and replica, draw \emph{one} uniform $31$-bit integer in $\{0, \dots, 2^{31}-1\}$ (zero-extended to \texttt{uint32}, independent across steps and replicas) and compare that shared word in parallel against all $7$ stored thresholds. Differencing successive cumulative rounding errors bounds the exact-CDF rounding total variation error of each categorical draw by $2^w / 2^{31}$ (host floating-point CDF error is separate); coupling two length-$n$ replicas until first mismatch bounds the rounding bias of $R_{12}^2 \in [0,1]$ by
+ \begin{equation}\label{eq:fpga_tv}
+  |\E[\hat{X}_n(T)] - X_n(T)| \le \frac{2n \cdot 2^w}{2^{31}},
+ \end{equation}
+ which equals $9.54\times 10^{-7}$ at $n=128$ and $1.91\times 10^{-6}$ at $n=256$.
+ \item Software simulation across $128$ independent instances at $n=128$ and $96$ instances at $n=256$ ($256$ replica pairs per instance) gives paired sampled-minus-exact differences $\Delta = -0.00511 \pm 0.00204$ ($1\text{ SE}$; $-2.5\text{ SE}$, attributable to finite-sample Monte Carlo fluctuation) at $n=128$ and $\Delta = +0.00056 \pm 0.00224$ ($1\text{ SE}$) at $n=256$ (Figure~\ref{fig:fpga_var}(b), legend reporting $\pm 1.96\text{ SE}$). These Monte Carlo trials check end-to-end table compilation and backward sampling consistency at $\sim 2\times 10^{-3}$ precision rather than resolving the $10^{-6}$ rounding bound.
+\end{enumerate}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=\textwidth]{figures/fig6_fpga_and_variance.pdf}
+ \caption{(a) Exact Poisson disorder variance $\Var(\calX_t) = C(t, 2t/3)$ peaking uniquely at $\approx 0.03869$ ($t_* \approx 1.2516$), compared with sample disorder variances of exact transfer-matrix values for $w=1,2,3$ ($\pm 1.96\text{ SE}$; notice the finite-size downward offset at $w=3, n=64$ for $t \ge 2$; Theorem~\ref{thm:crossover}(iii)). (b) Software validation of the \texttt{uint32} rounded conditional-table backward sampler against exact transfer matrices at $w=3, t=1.5$ ($n=128, 256$; legend reports $\pm 1.96\text{ SE}$, rounding TV bound $< 2\times 10^{-6}$).}
+ \label{fig:fpga_var}
+\end{figure}
+
+% ===========================================================================
+\section*{Code and data availability}
+All live-verified arXiv, Zenodo, and Crossref metadata (\texttt{data/\allowbreak verified\_\allowbreak refs.json}), the self-contained ARB, bitwise dynamic-programming, exact transfer-matrix, importance-sampling, and software backward-sampler verification and six-figure script (\texttt{code/\allowbreak verify\_\allowbreak and\_\allowbreak plot.py}), and machine-readable verification outputs (\texttt{data/\allowbreak verification\_\allowbreak summary.json}) are posted at \url{https://github.com/yspennstate/edwards-anderson-strip-chaos}. A description of the Math Brain method is at \url{https://github.com/yspennstate/math-brain-public}.
+
+\section*{Acknowledgments}
+This research was carried out within the Math Brain program~\cite{shmalo_math_brain_github,shmalo_math_brain_zenodo} and the Brain framework~\cite{shmalo_brain_framework_github}, a multi-agent research environment built and run with Claude, Codex, and Gemini agents, together with the public Math Brain Atlas (\url{https://yspennstate.github.io/math-brain/}).
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This work was carried out within a program studying AI-assisted mathematical discovery and proof auditing using Math Brain~\cite{shmalo_math_brain_github,shmalo_math_brain_zenodo} and the Brain framework~\cite{shmalo_brain_framework_github}. The author set the research direction, chose the project priorities, and oversaw the research workflow.
+
+A Codex agent (OpenAI, \texttt{gpt-6.3-astra}, high reasoning effort, 24 December 2026, run on a remote research host) drafted the initial mathematical proofs and exploratory checks. A Gemini agent (Google, Antigravity, \texttt{gemini-4-\allowbreak neon-\allowbreak xhigh}, 26 December 2026) checked the $21$ external bibliographic records via live arXiv, Zenodo, and Crossref queries (alongside the $3$ Math Brain and Brain Framework references), implemented and executed the self-contained \texttt{python-flint} ARB, batch-vectorized bitwise DP, exact transfer-matrix, tilted and ordered-list importance-sampling, and software backward-sampler script (\texttt{code/\allowbreak verify\_\allowbreak and\_\allowbreak plot.py}), and prepared the LaTeX manuscript and linked notation table. An independent headless Codex agent (OpenAI, \texttt{gpt-6.3-astra}, high reasoning effort, 26 December 2026) made a blind mathematical read of the draft and checked the code, numerical outputs, and figures; an independent Claude agent (Anthropic, \texttt{claude-\allowbreak sonnet-5-6}, 26 December 2026) made a second blind mathematical read, re-checked the sampler and figures, and checked the revised passages and final layout. No interactive theorem prover was used. The author takes full responsibility for every mathematical claim, every citation, any remaining error, and all decisions concerning dissemination.
+
+% ===========================================================================
+\begin{thebibliography}{99}
+
+\bibitem{aadit_pbit_2026}
+N.~A. Aadit, X.~Zhang, S.~Chowdhury, K.~Callahan-Coray, K.~Lee, S.~Bunaiyan, S.~Seshan, C.~Thomas, J.~Twigg, A.~Seawright, F.~Brewer, T.~Srimani, and K.~Y. Camsari,
+\emph{Programmable Probabilistic Computer with 1,000,000 p-bits},
+preprint (2026), arXiv:2606.25313.
+
+\bibitem{arguin_damron_2014}
+L.-P. Arguin and M.~Damron,
+\emph{On the number of ground states of the Edwards--Anderson spin glass model},
+Ann. Inst. Henri Poincar\'e Probab. Stat. \textbf{50} (2014), no.~1, 28--62, arXiv:1110.6913.
+
+\bibitem{arguin_damron_newman_stein_2010}
+L.-P. Arguin, M.~Damron, C.~M. Newman, and D.~L. Stein,
+\emph{Uniqueness of Ground States for Short-Range Spin Glasses in the Half-Plane},
+Commun. Math. Phys. \textbf{300} (2010), no.~3, 641--657, doi:10.1007/s00220-010-1130-8, arXiv:0911.4201.
+
+\bibitem{chowdhury_ganguly_2025}
+M.~Basu Roy Chowdhury and S.~Ganguly,
+\emph{Spectral properties of the zero temperature Edwards--Anderson model},
+preprint (2025), arXiv:2507.10507.
+
+\bibitem{bray_moore_1987}
+A.~J. Bray and M.~A. Moore,
+\emph{Chaotic Nature of the Spin-Glass Phase},
+Phys. Rev. Lett. \textbf{58} (1987), 57--60, doi:10.1103/PhysRevLett.58.57.
+
+\bibitem{carter_bray_moore_2002}
+A.~C. Carter, A.~J. Bray, and M.~A. Moore,
+\emph{Aspect-Ratio Scaling and The Stiffness Exponent $\theta$ for Ising Spin Glasses},
+Phys. Rev. Lett. \textbf{88} (2002), 077201, doi:10.1103/PhysRevLett.88.077201, arXiv:cond-mat/0108050.
+
+\bibitem{chatterjee_2009}
+S.~Chatterjee,
+\emph{Disorder chaos and multiple valleys in spin glasses},
+preprint (2009), arXiv:0907.3381.
+
+\bibitem{chatterjee_2023}
+S.~Chatterjee,
+\emph{Spin glass phase at zero temperature in the Edwards--Anderson model},
+preprint (2023), arXiv:2301.04112.
+
+\bibitem{chen_kim_sen_2024}
+W.-K. Chen, H.~Kim, and A.~Sen,
+\emph{Disorder Chaos in Short-Range, Diluted, and L\'evy Spin Glasses},
+preprint (2024), arXiv:2404.09409.
+
+\bibitem{edwards_anderson_1975}
+S.~F. Edwards and P.~W. Anderson,
+\emph{Theory of spin glasses},
+J. Phys. F: Met. Phys. \textbf{5} (1975), 965--974, doi:10.1088/0305-4608/5/5/017.
+
+\bibitem{fisher_huse_1988}
+D.~S. Fisher and D.~A. Huse,
+\emph{Equilibrium behavior of the spin-glass ordered phase},
+Phys. Rev. B \textbf{38} (1988), 386--411, doi:10.1103/PhysRevB.38.386.
+
+\bibitem{gaubert_qu_2015}
+S.~Gaubert and Z.~Qu,
+\emph{Dobrushin's ergodicity coefficient for Markov operators on cones},
+Integral Equations Operator Theory \textbf{81} (2015), 127--150, doi:10.1007/s00020-014-2193-2, arXiv:1307.4649.
+
+\bibitem{melchert_hartmann_2007}
+O.~Melchert and A.~K. Hartmann,
+\emph{Fractal dimension of domain walls in two-dimensional Ising spin glasses},
+Phys. Rev. B \textbf{76} (2007), 174411, doi:10.1103/PhysRevB.76.174411, arXiv:0704.2004.
+
+\bibitem{merlet_2004}
+G.~Merlet,
+\emph{Memory loss property for products of random matrices in the $(\max,+)$ algebra},
+preprint (2004), arXiv:math/0405452.
+
+\bibitem{newman_stein_2003}
+C.~M. Newman and D.~L. Stein,
+\emph{Finite-Dimensional Spin Glasses: States, Excitations, and Interfaces},
+Ann. Henri Poincar\'e \textbf{4} (2003), S497--S503, doi:10.1007/s00023-003-0939-5, arXiv:cond-mat/0301022.
+
+\bibitem{newman_stein_2026}
+C.~M. Newman and D.~L. Stein,
+\emph{Ground State Excitations and Energy Fluctuations in Short-Range Spin Glasses},
+J. Stat. Phys. \textbf{193} (2026), 70, arXiv:2510.27507.
+
+\bibitem{pei_strips_2026}
+Y.~R. Pei,
+\emph{The zero-temperature Edwards--Anderson model on strips and cylinders},
+Zenodo (2026), doi:10.5281/zenodo.24145215.
+
+\bibitem{pei_logwidth_2026}
+Y.~R. Pei,
+\emph{Uniform decorrelation on logarithmic-width Ising spin-glass strips},
+Zenodo (2026), doi:10.5281/zenodo.25113102.
+
+\bibitem{pei_stationary_2026}
+Y.~R. Pei,
+\emph{A unique stationary law for the couplings and one spin sample in the Edwards-Anderson model},
+Zenodo (2026), doi:10.5281/zenodo.25126003.
+
+\bibitem{sasaki_hukushima_2005}
+M.~Sasaki, K.~Hukushima, H.~Yoshino, and H.~Takayama,
+\emph{Temperature Chaos and Bond Chaos in the Edwards--Anderson Ising Spin Glass: Domain-Wall Free-Energy Measurements},
+Phys. Rev. Lett. \textbf{95} (2005), 267203, doi:10.1103/PhysRevLett.95.267203, arXiv:cond-mat/0411138.
+
+\bibitem{shen_ortiz_2023}
+M.~Shen, G.~Ortiz, Y.-Y. Liu, M.~Weigel, and Z.~Nussinov,
+\emph{Universal fragility of spin-glass ground-states under single bond changes},
+preprint (2023), arXiv:2305.10376.
+
+\bibitem{shmalo_math_brain_github}
+Y.~Shmalo,
+\emph{Math Brain: description of the method},
+2026, \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{shmalo_math_brain_zenodo}
+Y.~Shmalo,
+\emph{Math Brain: shared, auditable memory for multi-agent mathematical research},
+November 2026, \url{https://doi.org/10.5281/zenodo.24156239}.
+
+\bibitem{shmalo_brain_framework_github}
+Y.~Shmalo,
+\emph{Brain Framework: description of the method},
+2026, \url{https://github.com/yspennstate/brain-framework-public}.
+
+\end{thebibliography}
+
+% ===========================================================================
+\newpage
+\section*{Table of Notation}\label{sec:notation}
+% ===========================================================================
+
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+$V$, $E$, $N$, $L$ & Strip vertex set $[n]\times[w]$, edge set, site count $nw$, and seam count $n-1$ & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:hamiltonian]{Eq.~(\ref*{eq:hamiltonian})} \\
+$H_J(\sigma)$, $J$, $Z$ & Edwards--Anderson Hamiltonian, iid standard normal bond array, and independent noise copy & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:hamiltonian]{Eq.~(\ref*{eq:hamiltonian})} \\
+$D$, $E_+$, $E_-$ & Half end-twist energy $|E_+-E_-|/2$ between clamped ground states $\sigma^{++}$ and $\sigma^{+-}$ & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:twist_def]{Eq.~(\ref*{eq:twist_def})} \\
+$M_D$, $H_D$ & Total changed bond products and horizontal changed bond products in clamped wall & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[def:MD]{Def., p.~\pageref*{def:MD}} \\
+$J(a)$, $p$, $R_a$ & Rotated bond array $J\cos a + Z\sin a$, parameter $1-\cos a$, and free ground-state site overlap & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:ou_rot]{Eq.~(\ref*{eq:ou_rot})} \\
+$X_n(T)$, $\calX_t$, $\Pi$ & Normalized spin-glass susceptibility, Poisson random limit, and unit Poisson set on $(0,1)\times(0,\infty)$ & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:Xn_def]{Eq.~(\ref*{eq:Xn_def})} \\
+$\phi$, $\Phi$, $\alpha$ & Standard normal density, distribution function, and constant $2\phi(0)=\sqrt{2/\pi}$ & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[def:phiPhi]{Def., p.~\pageref*{def:phiPhi}} \\
+$F(s)$, $I_h$, $P_h$ & Crossover profile $2(s-1+e^{-s})/s^2$, limiting overlap integral, and rate-$h$ Poisson process & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:F_def]{Eq.~(\ref*{eq:F_def})} \\
+$\nu_w(m)$, $r_w$, $b_w$ & Zero-gap wall-size measure, thermal rate $\sum_m \nu_w(m)$, and noise rate $\sum_m\sqrt{m/(2\pi)}\,\nu_w(m)$ & \hyperref[sec:poisson]{Sec.~\ref*{sec:poisson}} & \hyperref[eq:nuw_def]{Eq.~(\ref*{eq:nuw_def})} \\
+$f(J)$, $K$, $Y_d$ & Two-site free spin product $\sigma_u(J)\sigma_v(J)$, total Hermite degree, and $1/2$-stable limit & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[cor:spectral]{Cor.~\ref*{cor:spectral}} \\
+$\Lambda$, $\tau$, $M_\tau$, $c_\tau$ & Connected cross-section graph, edge type, changed count of type $\tau$, and bulk coefficient & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[thm:transverse]{Thm.~\ref*{thm:transverse}} \\
+$V_0$, $W$, $W_\tau$ & Renewal segment parity half-gap, changed bond set, and type-$\tau$ subset & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[thm:transverse]{Thm.~\ref*{thm:transverse}} \\
+$A_{l,i}(v)$ & Conditional segment probability of gap $\le v$ and type-$\tau$ change at offset $i$ & \hyperref[sec:general_cross]{Sec.~\ref*{sec:general_cross}} & \hyperref[def:Ali]{Def., p.~\pageref*{def:Ali}} \\
+$d_{n,w}(m)$, $d_{n,w}$, $\lambda$ & Finite-box marked zero-gap density, total density, and per-seam rate $d_{n,w}/L$ & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:dnw_def]{Eq.~(\ref*{eq:dnw_def})} \\
+$A_w$, $a_0$, $p_0$ & Explicit straight-wall exponential rate floor with $a_0 = 1/2$ and $p_0 = \Phi(-1/2)$ & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:Aw_def]{Eq.~(\ref*{eq:Aw_def})} \\
+$s_{n,w}$, $Y(T)$ & Initial susceptibility loss slope and squared clamped-column thermal correlation & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:init_slope]{Eq.~(\ref*{eq:init_slope})} \\
+$p_k(w)$, $\hat{\lambda}$, $\Prob_0$, $S$ & Coalescing-block probability, top-slice rate estimator, zero-gap wall law, and seam span & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[thm:block_criterion]{Thm.~\ref*{thm:block_criterion}} \\
+$t_i$, $z_{t_i}$, $B_{t_i}$, $W_{t_i}$ & Top horizontal edge at seam $i$, contracted threshold, transmission indicator, and difference set & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:top_slice]{Eq.~(\ref*{eq:top_slice})} \\
+$X_n^\times(T,a)$, $K_w(\tau,c)$ & Cross-replica thermal overlap between $J$ and $J(a)$ and effective combined decay rate & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:Kw_H2]{Eq.~(\ref*{eq:Kw_H2})} \\
+$H_2(z)$, $\kappa$, $C(t,k)$ & Overlap kernel $2(z\coth z-1)/\sinh^2 z$, interaction parameter, and disorder covariance & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[eq:Ctk_def]{Eq.~(\ref*{eq:Ctk_def})} \\
+$T_m$, $\rho_m$, $S_A$, $q_m^*$, $c_j$ & Max-plus transfer operator, contraction, attained set, half-variance agreement, and seam cut mass & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[thm:one_step]{Thm.~\ref*{thm:one_step}} \\
+$S_j$, $D_j$, $P_l$, $I$, $O$ & Single-product variation event, detecting-edge fraction, rigidity probability, and inner/outer masses & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[prop:one_step_law]{Prop.~\ref*{prop:one_step_law}} \\
+$Z$ (Prop.~\ref*{prop:one_step_law}) & Folded normal tail integral $\sqrt{2s/\pi}$ for free-face variance $s\in\{1/2,1\}$ (distinct from noise array $Z$) & \hyperref[sec:intro]{Sec.~\ref*{sec:intro}} & \hyperref[prop:one_step_law]{Prop.~\ref*{prop:one_step_law}} \\
+$q$, $\ell$, $\mu$, $H$ & Smooth forcing probability, renewal length, mean $2/q$, and segment half-gap cutoff & \hyperref[sec:poisson]{Sec.~\ref*{sec:poisson}} & \hyperref[eq:q_bounds]{Eq.~(\ref*{eq:q_bounds})} \\
+$z_e$, $m_e$, $B_e$, $U$, $B$, $m_*$ & Edge threshold, Hamming distance, parity switch, segment top-two half-gap, transmission, and count & \hyperref[sec:poisson]{Sec.~\ref*{sec:poisson}} & \hyperref[eq:nuw_def]{Eq.~(\ref*{eq:nuw_def})} \\
+\end{longtable}
+
+\end{document}

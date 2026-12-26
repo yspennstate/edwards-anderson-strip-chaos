@@ -1,0 +1,273 @@
+{
+  "arxiv": {
+    "2305.10376": {
+      "id": "2305.10376v3",
+      "title": "Universal fragility of spin-glass ground-states under single bond changes",
+      "authors": [
+        "Mutian Shen",
+        "Gerardo Ortiz",
+        "Yang-Yu Liu",
+        "Martin Weigel",
+        "Zohar Nussinov"
+      ],
+      "published": "2023-05-17",
+      "journal_ref": "",
+      "doi": ""
+    },
+    "cond-mat/0108050": {
+      "id": "cond-mat/0108050v2",
+      "title": "Aspect-Ratio Scaling and The Stiffness Exponent $\u03b8$ for Ising Spin Glasses",
+      "authors": [
+        "A. C. Carter",
+        "A. J. Bray",
+        "M. A. Moore"
+      ],
+      "published": "2001-08-03",
+      "journal_ref": "Phys. Rev. Lett. 88, 077201 (2002)",
+      "doi": "10.1103/PhysRevLett.88.077201"
+    },
+    "2301.04112": {
+      "id": "2301.04112v6",
+      "title": "Spin glass phase at zero temperature in the Edwards-Anderson model",
+      "authors": [
+        "Sourav Chatterjee"
+      ],
+      "published": "2023-01-10",
+      "journal_ref": "",
+      "doi": ""
+    },
+    "cond-mat/0207123": {
+      "id": "cond-mat/0207123v1",
+      "title": "Eigenmode analysis of the susceptibility matrix of the four-dimensional Edwards-Anderson spin-glass model",
+      "authors": [
+        "Koji Hukushima",
+        "Yukito Iba"
+      ],
+      "published": "2002-07-04",
+      "journal_ref": "",
+      "doi": ""
+    },
+    "1110.6913": {
+      "id": "1110.6913v1",
+      "title": "On the number of ground states of the Edwards-Anderson spin glass model",
+      "authors": [
+        "Louis-Pierre Arguin",
+        "Michael Damron"
+      ],
+      "published": "2011-10-31",
+      "journal_ref": "Ann. Inst. Henri Poincare Probab. Stat. 50 (2014), no. 1, 28-62",
+      "doi": ""
+    },
+    "math/0405452": {
+      "id": "math/0405452v3",
+      "title": "Memory loss property for products of random matrices in the $(\\max,+)$ algebra",
+      "authors": [
+        "Glenn Merlet"
+      ],
+      "published": "2004-05-24",
+      "journal_ref": "",
+      "doi": ""
+    },
+    "2510.27507": {
+      "id": "2510.27507v2",
+      "title": "Ground State Excitations and Energy Fluctuations in Short-Range Spin Glasses",
+      "authors": [
+        "C. M. Newman",
+        "D. L. Stein"
+      ],
+      "published": "2025-10-31",
+      "journal_ref": "Journal of Statistical Physics, vol. 193, 70 (2026)",
+      "doi": ""
+    },
+    "2507.10507": {
+      "id": "2507.10507v1",
+      "title": "Spectral properties of the zero temperature Edwards-Anderson model",
+      "authors": [
+        "Mriganka Basu Roy Chowdhury",
+        "Shirshendu Ganguly"
+      ],
+      "published": "2025-07-14",
+      "journal_ref": "",
+      "doi": ""
+    },
+    "0911.4201": {
+      "id": "0911.4201v1",
+      "title": "Uniqueness of Ground States for Short-Range Spin Glasses in the Half-Plane",
+      "authors": [
+        "Louis-Pierre Arguin",
+        "Michael Damron",
+        "Charles Newman",
+        "Daniel Stein"
+      ],
+      "published": "2009-11-21",
+      "journal_ref": "Commun. Math. Phys., Vol. 300 (2010) no. 3, 641-657",
+      "doi": "10.1007/s00220-010-1130-8"
+    },
+    "cond-mat/0411138": {
+      "id": "cond-mat/0411138v2",
+      "title": "Temperature Chaos and Bond Chaos in the Edwards-Anderson Ising Spin Glass : Domain-Wall Free-Energy Measurements",
+      "authors": [
+        "M. Sasaki",
+        "K. Hukushima",
+        "H. Yoshino",
+        "H. Takayama"
+      ],
+      "published": "2004-11-05",
+      "journal_ref": "Physical Review Letters 95, 267203 (2005)",
+      "doi": "10.1103/PhysRevLett.95.267203"
+    },
+    "0704.2004": {
+      "id": "0704.2004v2",
+      "title": "Fractal dimension of domain walls in two-dimensional Ising spin glasses",
+      "authors": [
+        "O. Melchert",
+        "A. K. Hartmann"
+      ],
+      "published": "2007-04-16",
+      "journal_ref": "",
+      "doi": "10.1103/PhysRevB.76.174411"
+    },
+    "cond-mat/0106592": {
+      "id": "cond-mat/0106592v2",
+      "title": "Random energy levels and low-temperature expansions for spin glasses",
+      "authors": [
+        "M. Picco",
+        "F. Ritort",
+        "M. Sales"
+      ],
+      "published": "2001-06-28",
+      "journal_ref": "",
+      "doi": ""
+    },
+    "cond-mat/0301022": {
+      "id": "cond-mat/0301022v1",
+      "title": "Finite-Dimensional Spin Glasses: States, Excitations, and Interfaces",
+      "authors": [
+        "C. M. Newman",
+        "D. L. Stein"
+      ],
+      "published": "2003-01-03",
+      "journal_ref": "",
+      "doi": "10.1007/s00023-003-0939-5"
+    },
+    "1307.4649": {
+      "id": "1307.4649v3",
+      "title": "Dobrushin's ergodicity coefficient for Markov operators on cones",
+      "authors": [
+        "Stephane Gaubert",
+        "Zheng Qu"
+      ],
+      "published": "2013-07-17",
+      "journal_ref": "Integral Equations and Operator Theory, 81(1) :127-150, 2015",
+      "doi": "10.1007/s00020-014-2193-2."
+    },
+    "2404.09409": {
+      "id": "2404.09409v4",
+      "title": "Disorder Chaos in Short-Range, Diluted, and L\u00e9vy Spin Glasses",
+      "authors": [
+        "Wei-Kuo Chen",
+        "Heejune Kim",
+        "Arnab Sen"
+      ],
+      "published": "2024-04-15",
+      "journal_ref": "",
+      "doi": ""
+    },
+    "2606.25313": {
+      "id": "2606.25313v2",
+      "title": "Programmable Probabilistic Computer with 1,000,000 p-bits",
+      "authors": [
+        "Navid Anjum Aadit",
+        "Xiuqi Zhang",
+        "Shuvro Chowdhury",
+        "Kevin Callahan-Coray",
+        "Kyle Lee",
+        "Saleh Bunaiyan",
+        "Sanjay Seshan",
+        "Clayton Thomas",
+        "Jason Twigg",
+        "Andrew Seawright",
+        "Forrest Brewer",
+        "Tathagata Srimani",
+        "Kerem Y. Camsari"
+      ],
+      "published": "2026-06-24",
+      "journal_ref": "",
+      "doi": ""
+    },
+    "0907.3381": {
+      "id": "0907.3381v4",
+      "title": "Disorder chaos and multiple valleys in spin glasses",
+      "authors": [
+        "Sourav Chatterjee"
+      ],
+      "published": "2009-07-20",
+      "journal_ref": "",
+      "doi": ""
+    }
+  },
+  "zenodo": {
+    "24145215": {
+      "doi": "10.5281/zenodo.24145215",
+      "title": "The zero-temperature Edwards\u2013Anderson model on strips and cylinders",
+      "creators": [
+        "Pei, Yan Ru"
+      ],
+      "date": "2026-11-11"
+    },
+    "25113102": {
+      "doi": "10.5281/zenodo.25113102",
+      "title": "Uniform decorrelation on logarithmic-width Ising spin-glass strips",
+      "creators": [
+        "Pei, Yan Ru"
+      ],
+      "date": "2026-12-11"
+    },
+    "25126003": {
+      "doi": "10.5281/zenodo.25126003",
+      "title": "A unique stationary law for the couplings and one spin sample in the Edwards-Anderson model",
+      "creators": [
+        "Pei, Yan Ru"
+      ],
+      "date": "2026-12-12"
+    }
+  },
+  "crossref": {
+    "10.1088/0305-4608/5/5/017": {
+      "doi": "10.1088/0305-4608/5/5/017",
+      "title": "Theory of spin glasses",
+      "authors": [
+        "S. F. Edwards",
+        "P. W. Anderson"
+      ],
+      "journal": "J. Phys. F: Met. Phys.",
+      "volume": "5",
+      "page": "965-974",
+      "year": 1975
+    },
+    "10.1103/PhysRevLett.58.57": {
+      "doi": "10.1103/PhysRevLett.58.57",
+      "title": "Chaotic Nature of the Spin-Glass Phase",
+      "authors": [
+        "Alan J. Bray",
+        "M A Moore"
+      ],
+      "journal": "Physical Review Letters",
+      "volume": "58",
+      "page": "57-60",
+      "year": 1987
+    },
+    "10.1103/PhysRevB.38.386": {
+      "doi": "10.1103/PhysRevB.38.386",
+      "title": "Equilibrium behavior of the spin-glass ordered phase",
+      "authors": [
+        "Daniel S. Fisher",
+        "David A. Huse"
+      ],
+      "journal": "Physical review. B, Condensed matter",
+      "volume": "38",
+      "page": "386-411",
+      "year": 1988
+    }
+  }
+}
