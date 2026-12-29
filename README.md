@@ -19,7 +19,7 @@ The manuscript establishes **10 Theorems, 3 Corollaries, and 2 Propositions** fo
 ## Repository Contents
 
 - `tex/main.tex` — Complete self-contained LaTeX manuscript (including full linked Table of Notation).
-- `tex/main.pdf` — Compiled PDF manuscript.
+- [`tex/main.pdf`](tex/main.pdf) — Compiled PDF manuscript.
 - `tex/figures/` — Six vector PDF figures generated directly by `code/verify_and_plot.py`.
 - `code/verify_and_plot.py` — 55-digit ARB, bitwise DP, exact transfer-matrix, importance-sampling, and software backward-sampler verification script.
 - `data/verification_summary.json` — Machine-readable summary of all numerical outputs and runtime environment.
